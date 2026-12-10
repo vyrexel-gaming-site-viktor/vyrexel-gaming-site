@@ -31,3 +31,9 @@
 @keyframes voucher-sparkle { from { opacity: .5; transform: translateY(0); } to { opacity: 1; transform: translateY(-4px); } }
 @media (max-width: 520px) { .voucher-celebration { padding: 14px; } .voucher-expiry { align-items: flex-start; flex-direction: column; gap: 7px; } }
 @media (prefers-reduced-motion: reduce) { .voucher-celebration-backdrop, .voucher-celebration-card, .voucher-celebration-card::after { animation: none; } }
+
+.price-promo-banner { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin: -10px 0 24px; padding: 17px 20px; border: 1px solid #b66cff66; background: linear-gradient(100deg, #a963ff1c, #eac45b10); }
+.price-promo-banner > strong { flex: 0 0 auto; color: #efd4ff; font: 700 11px var(--display); letter-spacing: .12em; }
+.price-promo-banner .bg-translation { display: block; margin-top: 5px; color: #a89bb4; font: 400 10px var(--font); letter-spacing: 0; }
+.price-promo-banner > p { max-width: 570px; margin: 0; color: #c4bdcb; font-size: 11px; line-height: 1.65; text-align: right; }
+@media (max-width: 620px) { .price-promo-banner { align-items: flex-start; flex-direction: column; gap: 10px; padding: 15px; } .price-promo-banner > p { text-align: left; } }

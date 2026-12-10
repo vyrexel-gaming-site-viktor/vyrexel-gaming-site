@@ -2,10 +2,10 @@
   const claimStorageKey = 'vyrexel-bonus-claim-v1';
   const voucherDurationMs = 24 * 60 * 60 * 1000;
   const servicePrices = {
-    'Gaming logo': 4.99,
-    'YouTube thumbnail': 4.99,
-    'Twitch / Discord graphics': 7.99,
-    'Video editing': 9.99
+    'Gaming logo': 2.50,
+    'YouTube thumbnail': 2.50,
+    'Twitch / Discord graphics': 4.00,
+    'Video editing': 5.00
   };
   let memoryClaim = null;
 

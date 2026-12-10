@@ -73,3 +73,27 @@ body{font-size:16px;-webkit-font-smoothing:antialiased;text-rendering:optimizeLe
 .gallery-disclaimer{font-size:11px}
 .stream-window small,.live-dot{font-size:9px}
 .logo-visual>small{font-size:9px}
+
+/* Original, hand-built Minecraft creator concepts using credited real gameplay media. */
+.game-minecraft.service-logos .minecraft-logo-visual{display:grid;place-items:center;background:radial-gradient(ellipse at 50% 45%,#29462e 0,#142219 42%,#0b110d 78%);border:1px solid #8ccf59}
+.minecraft-logo-lockup{z-index:1;display:flex;align-items:center;gap:12px;transform:skew(-4deg)}
+.minecraft-logo-lockup strong{color:#f5f2df;font:900 24px/0.82 var(--display,"Space Grotesk",sans-serif);letter-spacing:-.06em;text-shadow:0 3px 0 #29452b,0 6px 12px #000}
+.minecraft-cube-icon{position:relative;display:block;width:52px;height:52px;background:linear-gradient(135deg,#a4df62 0 31%,#76b344 32% 65%,#4d7932 66%);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);filter:drop-shadow(0 5px 5px #0009)}
+.minecraft-cube-icon:before{content:"";position:absolute;inset:0;background:linear-gradient(30deg,transparent 49%,#203d2388 50% 53%,transparent 54%),linear-gradient(150deg,transparent 49%,#203d2388 50% 53%,transparent 54%)}
+.minecraft-cube-icon i{position:absolute;left:50%;top:1px;bottom:1px;width:2px;background:#23412688}
+.minecraft-logo-visual>small{z-index:1;color:#c9f39c;background:#142219;border:1px solid #70a84a}
+.game-minecraft.service-thumbnails .thumbnail-visual{isolation:isolate;background:#142019}
+.thumbnail-art-image{position:absolute;z-index:0;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(1.16) contrast(1.12)}
+.game-minecraft.service-thumbnails .thumbnail-visual:before{z-index:1;background:linear-gradient(90deg,#0b1014e8 0%,#101419a8 42%,#10141916 100%),linear-gradient(0deg,#070b0dcc,transparent 70%)}
+.game-minecraft.service-thumbnails .thumbnail-visual strong{z-index:2;max-width:70%;color:#fff;font-size:clamp(22px,3vw,34px);line-height:.9;text-shadow:0 3px 0 #172c1d,0 6px 18px #000}
+.game-minecraft.service-thumbnails .thumbnail-visual>span,.game-minecraft.service-thumbnails .thumbnail-visual .visual-spark{z-index:2}
+.game-minecraft.service-thumbnails .thumbnail-visual>span{color:#d7ff8c;background:#18251de8;border:1px solid #a7db6988}
+.game-minecraft.service-stream .stream-visual{background:linear-gradient(140deg,#102114,#264c2d 52%,#111b15)}
+.game-minecraft.service-stream .stream-art-image{opacity:.82;filter:saturate(1.18) contrast(1.08)}
+.game-minecraft.service-stream .stream-visual:before{background:linear-gradient(0deg,#08100bd9 0%,transparent 70%)}
+.game-minecraft.service-stream .stream-window{border-left:3px solid #8fe76b;box-shadow:0 8px 24px #02070288}
+.game-minecraft.service-stream .stream-window b{color:#fff;font-size:19px;text-shadow:0 2px 0 #18351e,0 5px 12px #000}
+.game-minecraft.service-stream .live-dot{color:#adff91}
+.service-gallery.minecraft-gallery .gallery-disclaimer{display:block;margin-top:20px;padding:14px 16px;border:1px solid #8ccf5955;border-left:4px solid #8ccf59;border-radius:8px;background:#101a13;color:#e3efd9;font-size:12px;line-height:1.7}
+.service-gallery.minecraft-gallery .gallery-disclaimer a{color:#b8f58f;text-decoration:underline;text-underline-offset:2px}
+.service-gallery.minecraft-gallery .gallery-disclaimer .bg-translation{display:block;margin-top:5px;color:#b9c9b2}

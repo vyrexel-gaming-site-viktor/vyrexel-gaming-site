@@ -190,33 +190,37 @@ document.querySelector('#pc-config-form').addEventListener('submit', (event) => 
 
 const galleryContent = {
   logos: {
-    title: 'OFFICIAL GAME LOGOS', intro: 'Recognizable original logos for the four games, shown as visual references.', introBg: 'Разпознаваеми оригинални лога на четирите игри, показани като визуални референции.', label: 'GAME MARK / REFERENCE',
+    title: 'GAME MARKS & CREATOR LOGO', intro: 'Four official game marks shown only as references, plus one original creator-logo concept for Minecraft channels.', introBg: 'Четири официални лога са показани само като ориентир, плюс едно оригинално лого за Minecraft канал.', label: 'GAME MARK / ORIGINAL CONCEPT',
     items: [
       ['fortnite', 'FORTNITE', 'Fortnite', 'OFFICIAL GAME LOGO'], ['cs2', 'CS2', 'Counter-Strike 2', 'OFFICIAL GAME LOGO'],
-      ['valorant', 'VALORANT', 'VALORANT', 'OFFICIAL GAME LOGO'], ['roblox', 'ROBLOX', 'ROBLOX', 'OFFICIAL GAME LOGO']
+      ['valorant', 'VALORANT', 'VALORANT', 'OFFICIAL GAME LOGO'], ['roblox', 'ROBLOX', 'ROBLOX', 'OFFICIAL GAME LOGO'],
+      ['minecraft', 'MINECRAFT', 'CUBE RAID', 'ORIGINAL CREATOR LOGO']
     ]
   },
   thumbnails: {
-    title: 'YOUTUBE THUMBNAILS', intro: 'Four bold thumbnail concepts designed to make each video easy to spot.', introBg: 'Четири впечатляващи идеи за миниатюри, които помагат всяко видео да се открои.', label: 'YOUTUBE / THUMBNAIL',
+    title: 'YOUTUBE THUMBNAILS', intro: 'Four game-inspired examples, plus a real Minecraft End City screenshot with an original title treatment.', introBg: 'Четири идеи за игри плюс истинска снимка от End City в Minecraft с оригинално заглавие.', label: 'YOUTUBE / THUMBNAIL',
     items: [
       ['fortnite', 'FORTNITE', 'INFINITE ROYAL', 'NEW SEASON'], ['cs2', 'CS2', '1V4 CLUTCH', 'NO WAY!'],
-      ['valorant', 'VALORANT', 'ACE!', 'LAST ROUND'], ['roblox', 'ROBLOX', 'I BUILT THIS', 'SECRET BASE']
+      ['valorant', 'VALORANT', 'ACE!', 'LAST ROUND'], ['roblox', 'ROBLOX', 'I BUILT THIS', 'SECRET BASE'],
+      ['minecraft', 'MINECRAFT', 'END CITY', 'I FOUND THIS!']
     ]
   },
   stream: {
-    title: 'STREAM & SERVER ART', intro: 'Four distinct stream and community designs with real game artwork and different backgrounds.', introBg: 'Четири различни дизайна за стрийм и общност с истински игрови изображения и различни фонове.', label: 'STREAM / COMMUNITY',
+    title: 'STREAM & SERVER ART', intro: 'Four distinct stream designs, plus a Minecraft server banner using a real Jungle screenshot.', introBg: 'Четири различни дизайна за стрийм плюс банер за Minecraft сървър с истинска снимка от джунглата.', label: 'STREAM / COMMUNITY',
     items: [
       ['fortnite', 'FORTNITE', 'STORM ZONE', 'STREAM STARTING'], ['cs2', 'CS2', 'CLUTCH UNIT', 'MATCH LIVE'],
-      ['valorant', 'VALORANT', 'NOVA STRIKE', 'QUEUE UP'], ['roblox', 'ROBLOX', 'BLOCKFORGE', 'JOIN THE SERVER']
+      ['valorant', 'VALORANT', 'NOVA STRIKE', 'QUEUE UP'], ['roblox', 'ROBLOX', 'BLOCKFORGE', 'JOIN THE SERVER'],
+      ['minecraft', 'MINECRAFT', 'GREENHAVEN', 'SERVER LIVE']
     ]
   },
   video: {
-    title: 'FORTNITE GAMEPLAY EDITS', intro: 'Four muted highlights from Viktor’s Fortnite gameplay. They start automatically and loop; use the player controls to pause or replay.', introBg: 'Четири клипа без звук от играта на Viktor във Fortnite. Пускат се автоматично и се повтарят; използвай контролите на видеото, за да ги спреш или пуснеш отново.', label: 'VIDEO / GAMEPLAY HIGHLIGHTS',
+    title: 'GAMEPLAY EDIT SAMPLES', intro: 'Four muted highlights from Viktor’s Fortnite gameplay plus one real Minecraft reference clip from Xbox México. The Minecraft clip is unedited and clearly credited.', introBg: 'Четири клипа без звук от Fortnite на Viktor плюс истински референтен клип от Minecraft на Xbox México. Клипът за Minecraft не е монтиран и е с посочен източник.', label: 'VIDEO / GAMEPLAY HIGHLIGHTS',
     items: [
       ['fortnite', 'FORTNITE', 'INFINITE ROYAL', 'FIRST 20 SECONDS', 'infinite-royal-first-20-seconds.mp4'],
       ['fortnite', 'FORTNITE', 'ELIMINATION HIGHLIGHT', '12-SECOND CUT', 'fortnite-highlight-12s.mp4'],
       ['fortnite', 'FORTNITE', 'GAMEPLAY HIGHLIGHT', '15-SECOND CUT', 'fortnite-highlight-15s.mp4'],
-      ['fortnite', 'FORTNITE', 'GAMEPLAY HIGHLIGHT', '19-SECOND CUT', 'fortnite-highlight-19s.mp4']
+      ['fortnite', 'FORTNITE', 'GAMEPLAY HIGHLIGHT', '19-SECOND CUT', 'fortnite-highlight-19s.mp4'],
+      ['minecraft', 'MINECRAFT', 'SURVIVAL RUN', 'REFERENCE CLIP · 9 SEC', 'https://commons.wikimedia.org/wiki/Special:FilePath/Minecraft_Gameplay.webm']
     ]
   }
 };
@@ -232,7 +236,11 @@ const gameArtFiles = {
   fortnite: 'https://cms-assets.unrealengine.com/cm6l5gfpm05kr07my04cqgy2x/resize%3Dwidth%3A1024/quality%3Dvalue%3A80/output%3Dformat%3Awebp/cmx0uvp6mnmid07n2dtynrj5i',
   cs2: 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/730/extras/87184cdf8045cdc8b7a83be42802e634.avif?t=1793054556',
   valorant: 'https://media.valorant-api.com/agents/add6443a-41bd-e414-f6ad-e58d267f4e95/fullportrait.png',
-  roblox: 'https://prod.docsiteassets.roblox.com/assets/avatar/AvatarSample.png'
+  roblox: 'https://prod.docsiteassets.roblox.com/assets/avatar/AvatarSample.png',
+  minecraft: 'https://commons.wikimedia.org/wiki/Special:FilePath/Minecraft_-_Jungle.jpg?width=1280'
+};
+const thumbnailArtFiles = {
+  minecraft: 'https://commons.wikimedia.org/wiki/Special:FilePath/Minecraft_-_End_city.jpg?width=1280'
 };
 
 const gallery = document.querySelector('#service-gallery');
@@ -266,19 +274,21 @@ function showGallery(category) {
   setBilingualText(galleryIntro, content.intro, content.introBg);
   galleryKicker.textContent = `${content.label} / ${String(content.items.length).padStart(2, '0')}`;
   galleryCards.classList.toggle('video-gallery-cards', category === 'video');
+  gallery.classList.toggle('minecraft-gallery', content.items.some((item) => item[0] === 'minecraft'));
   galleryCards.replaceChildren();
   content.items.forEach(([game, gameName, headline, subline, mediaFile], index) => {
     const card = document.createElement('article');
     card.className = `gallery-card game-${game} service-${category}`;
     const visual = category === 'logos'
-      ? `<div class="gallery-visual logo-visual"><img class="game-logo-feature" src="${gameLogoUrl(game)}" alt="${gameName} official logo" loading="lazy" referrerpolicy="no-referrer"><small>${subline}</small></div>`
+      ? game === 'minecraft'
+        ? '<div class="gallery-visual logo-visual minecraft-logo-visual"><div class="minecraft-logo-lockup"><span class="minecraft-cube-icon" aria-hidden="true"><i></i></span><strong>CUBE<br>RAID</strong></div><small>ORIGINAL CREATOR LOGO</small></div>'
+        : '<div class="gallery-visual logo-visual"><img class="game-logo-feature" src="' + gameLogoUrl(game) + '" alt="' + gameName + ' official logo" loading="lazy" referrerpolicy="no-referrer"><small>' + subline + '</small></div>'
       : category === 'thumbnails'
-        ? `<div class="gallery-visual thumbnail-visual"><strong>${headline}</strong><span>${subline}</span><i class="visual-spark">✦</i></div>`
+        ? '<div class="gallery-visual thumbnail-visual">' + (game === 'minecraft' ? '<img class="thumbnail-art-image" src="' + thumbnailArtFiles[game] + '" alt="Minecraft End City gameplay screenshot" loading="lazy" referrerpolicy="no-referrer">' : '') + '<strong>' + headline + '</strong><span>' + subline + '</span><i class="visual-spark">✦</i></div>'
         : category === 'stream'
-          ? `<div class="gallery-visual stream-visual"><img class="stream-art-image" src="${gameArtFiles[game]}" alt="${gameName} game artwork" loading="lazy" referrerpolicy="no-referrer"><div class="stream-window"><span class="live-dot">● LIVE</span><b>${headline}</b><small>${subline}</small></div><div class="stream-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>`
-        : `<div class="gameplay-preview"><video muted autoplay loop playsinline controls preload="metadata" aria-label="${gameName} gameplay: ${headline}"><source src="${mediaFile}" type="video/mp4"></video></div>`;
-    card.innerHTML = `<div class="gallery-card-top"><span>${gameName}</span><span>0${index + 1} / ${String(content.items.length).padStart(2, '0')}</span></div>${visual}<p class="gallery-card-caption">${headline}<span>${category === 'logos' ? 'IDENTITY CONCEPT' : category === 'thumbnails' ? 'THUMBNAIL CONCEPT' : category === 'stream' ? 'STREAM PACKAGE' : subline}</span></p>`;
-    if (category !== 'video' && category !== 'logos') {
+          ? '<div class="gallery-visual stream-visual"><img class="stream-art-image" src="' + gameArtFiles[game] + '" alt="' + gameName + ' game artwork" loading="lazy" referrerpolicy="no-referrer"><div class="stream-window"><span class="live-dot">● LIVE</span><b>' + headline + '</b><small>' + subline + '</small></div><div class="stream-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>'
+        : '<div class="gameplay-preview"><video muted autoplay loop playsinline controls preload="metadata" aria-label="' + gameName + ' gameplay: ' + headline + '"><source src="' + mediaFile + '" type="' + (mediaFile.toLowerCase().endsWith('.webm') ? 'video/webm' : 'video/mp4') + '"></video></div>';    card.innerHTML = `<div class="gallery-card-top"><span>${gameName}</span><span>0${index + 1} / ${String(content.items.length).padStart(2, '0')}</span></div>${visual}<p class="gallery-card-caption">${headline}<span>${category === 'logos' ? 'IDENTITY CONCEPT' : category === 'thumbnails' ? 'THUMBNAIL CONCEPT' : category === 'stream' ? 'STREAM PACKAGE' : subline}</span></p>`;
+    if (category !== 'video' && category !== 'logos' && game !== 'minecraft') {
       const gameLogo = document.createElement('img');
       gameLogo.className = 'game-logo-stamp';
       gameLogo.src = gameLogoUrl(game);
@@ -308,6 +318,27 @@ function showGallery(category) {
     setBilingualText(disclaimer,
       category === 'video' ? 'Clips show Viktor’s own Fortnite gameplay. Video editing samples only; no payment or order is made through this page.' : 'Original unofficial concepts for the portfolio. These are sample designs, not commissioned client work.',
       category === 'video' ? 'Клиповете показват собствената игра на Viktor във Fortnite. Това са само примери за видео монтаж; през тази страница не се плаща и не се прави поръчка.' : 'Оригинални неофициални концепции за портфолиото. Това са примерни дизайни, не са поръчки от клиенти.');
+  }
+  const hasMinecraft = content.items.some((item) => item[0] === 'minecraft');
+  gallery.classList.toggle('minecraft-gallery', hasMinecraft);
+  if (hasMinecraft) {
+    if (category === 'logos') {
+      setBilingualHtml(disclaimer,
+        'Existing game marks are references: <a href="https://commons.wikimedia.org/wiki/File:Fortnite_BR_2022_Logo.svg" target="_blank" rel="noopener">Fortnite</a> · <a href="https://commons.wikimedia.org/wiki/File:Counter-Strike_2_logo.svg" target="_blank" rel="noopener">CS2</a> · <a href="https://commons.wikimedia.org/wiki/File:Valorant_logo.svg" target="_blank" rel="noopener">VALORANT</a> · <a href="https://commons.wikimedia.org/wiki/File:Roblox_Logo_2022.svg" target="_blank" rel="noopener">Roblox</a>. CUBE RAID is an original VYREXEL logo concept, not the Minecraft logo. NOT AN OFFICIAL MINECRAFT PRODUCT OR SERVICE. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.',
+        'Другите игрови лога са само референции. CUBE RAID е оригинално лого на VYREXEL, а не логото на Minecraft. Това не е официален продукт или услуга на Minecraft; не е одобрено от Mojang или Microsoft и няма връзка с тях.');
+    } else if (category === 'thumbnails') {
+      setBilingualHtml(disclaimer,
+        'Background screenshot: <a href="https://commons.wikimedia.org/wiki/File:Minecraft_-_End_city.jpg" target="_blank" rel="noopener">End City by Xbox México, via Wikimedia Commons</a>, under <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>. Original crop, title, and layout by VYREXEL. NOT AN OFFICIAL MINECRAFT PRODUCT OR SERVICE. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.',
+        'Фонова снимка: End City от Xbox México чрез Wikimedia Commons, лиценз CC BY 3.0. VYREXEL добави собствено изрязване, заглавие и оформление. Неофициална концепция без одобрение или връзка с Mojang или Microsoft.');
+    } else if (category === 'stream') {
+      setBilingualHtml(disclaimer,
+        'Background screenshot: <a href="https://commons.wikimedia.org/wiki/File:Minecraft_-_Jungle.jpg" target="_blank" rel="noopener">Jungle by Xbox México, via Wikimedia Commons</a>, under <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>. Original server-banner layout by VYREXEL. NOT AN OFFICIAL MINECRAFT PRODUCT OR SERVICE. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.',
+        'Фонова снимка: Jungle от Xbox México чрез Wikimedia Commons, лиценз CC BY 3.0. Оформлението на банера е оригинално. Неофициална концепция без одобрение или връзка с Mojang или Microsoft.');
+    } else if (category === 'video') {
+      setBilingualHtml(disclaimer,
+        'Reference clip: <a href="https://commons.wikimedia.org/wiki/File:Minecraft_Gameplay.webm" target="_blank" rel="noopener">Minecraft Gameplay by Xbox México, via Wikimedia Commons</a>, under <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>. It is unedited reference footage, not Viktor’s gameplay or a VYREXEL edit. NOT AN OFFICIAL MINECRAFT PRODUCT OR SERVICE. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.',
+        'Референтен клип: Minecraft Gameplay от Xbox México чрез Wikimedia Commons, лиценз CC BY 3.0. Клипът не е монтиран и не е игра на Viktor или монтаж на VYREXEL. Това не е официален продукт или услуга на Minecraft и няма връзка с Mojang или Microsoft.');
+    }
   }
   gallery.hidden = false;
   gallery.scrollIntoView({ behavior: 'smooth', block: 'start' });

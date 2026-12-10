@@ -462,7 +462,7 @@ const contactMethodSelect = document.querySelector('#contact-method');
 const contactHandleInput = document.querySelector('#contact-handle');
 const contactHandleTitle = document.querySelector('#contact-handle-title');
 const contactHandleBg = document.querySelector('#contact-handle-bg');
-const inquiryRecipient = '';
+const inquiryRecipient = 'viktor.c123456789@gmail.com';
 const contactOptions = {
   '': { title: 'Contact detail (optional)', titleBg: 'Данни за контакт (по избор)', placeholder: 'Choose a contact method above', type: 'text', autocomplete: 'off' },
   discord: { title: 'Discord username', titleBg: 'Потребителско име в Discord', placeholder: 'Your Discord username', type: 'text', autocomplete: 'off' },
@@ -482,69 +482,79 @@ function updateContactField(clearValue = false) {
 contactMethodSelect.addEventListener('change', () => updateContactField(true));
 updateContactField();
 
-document.querySelector('#inquiry-form').addEventListener('submit', (event) => {
+const inquiryForm = document.querySelector('#inquiry-form');
+inquiryForm.addEventListener('submit', async (event) => {
   event.preventDefault();
-  document.querySelector('#form-result').textContent = 'Inquiries are not open yet. (Засега не приемаме заявки.)';
-  return;
   const form = event.currentTarget;
-  const data = new FormData(form);
   const result = document.querySelector('#form-result');
+  const submitButton = form.querySelector('button[type="submit"]');
+  const data = new FormData(form);
   const service = String(data.get('service') || '').trim();
   const customType = String(data.get('customType') || '').trim();
   const contactMethod = String(data.get('contactMethod') || '').trim();
   const contact = String(data.get('contact') || '').trim();
-  const referenceImageCount = ['Create Your Own', 'AI NEXT LEVEL'].includes(service) ? (customImageInput.files?.length || 0) : 0;
   const message = String(data.get('message') || '').trim();
+  const isCustomRequest = ['Create Your Own', 'AI NEXT LEVEL'].includes(service);
   const missing = [];
   if (!service) missing.push('Choose a service');
-  if (['Create Your Own', 'AI NEXT LEVEL'].includes(service) && !customType) missing.push('Choose one design type');
+  if (isCustomRequest && !customType) missing.push('Choose one design type');
   if (!message) missing.push('Describe your idea');
   if (contactMethod && !contact) missing.push('Enter contact detail');
   if (contact && !contactMethod) missing.push('Choose a contact method');
-  if (contactMethod === 'email' && contact && !contactHandleInput.checkValidity()) missing.push('Enter a valid email address');
+  if (contactMethod === 'email' && contact && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)) missing.push('Enter a valid email address');
   if (missing.length) {
-    const missingTranslations = {'Choose a service':'Избери услуга','Choose one design type':'Избери един вид дизайн','Describe your idea':'Опиши идеята си','Enter contact detail':'Въведи данните си за контакт','Choose a contact method':'Избери начин за връзка','Enter a valid email address':'Въведи валиден имейл адрес'};
-    const missingBg = missing.map((item) => missingTranslations[item] || item).join(' и ');
-    setBilingualText(result, `Please complete these required fields: ${missing.join(' and ')}.`, `Моля, попълни задължителните полета: ${missingBg}.`);
+    const translations = {'Choose a service':'Избери услуга','Choose one design type':'Избери вид дизайн','Describe your idea':'Опиши идеята си','Enter contact detail':'Въведи данните за контакт','Choose a contact method':'Избери начин за връзка','Enter a valid email address':'Въведи валиден имейл адрес'};
+    const missingBg = missing.map((item) => translations[item] || item).join(' и ');
+    setBilingualText(result, 'Please complete these fields: ' + missing.join(' and ') + '.', 'Попълни тези полета: ' + missingBg + '.');
     result.classList.add('is-error');
-    const missingSelectors = {'Choose a service':'[name="service"]','Choose one design type':'[name="customType"]','Describe your idea':'[name="message"]','Enter contact detail':'[name="contact"]','Choose a contact method':'[name="contactMethod"]','Enter a valid email address':'[name="contact"]'};
-    form.querySelector(missingSelectors[missing[0]] || '[name="service"]').focus();
-    result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    const selectors = {'Choose a service':'[name="service"]','Choose one design type':'[name="customType"]','Describe your idea':'[name="message"]','Enter contact detail':'[name="contact"]','Choose a contact method':'#contact-method','Enter a valid email address':'[name="contact"]'};
+    form.querySelector(selectors[missing[0]] || '[name="service"]').focus();
     return;
   }
+  if (String(data.get('_honey') || '').trim()) return;
   const name = String(data.get('name') || '').trim();
+  const voucherCode = String(data.get('voucher') || '').trim().toUpperCase();
+  const referenceImageCount = isCustomRequest ? (customImageInput.files?.length || 0) : 0;
+  const servicePrices = {'Gaming logo':'from €2.50','YouTube thumbnail':'from €2.50','Twitch / Discord graphics':'from €4.00','Video editing':'from €5.00','Something else':'quote after review'};
+  const serviceLabel = isCustomRequest ? service + ' — ' + customType : service + (servicePrices[service] ? ' (' + servicePrices[service] + ')' : '');
+  const payload = new FormData();
+  payload.append('_subject', 'VYREXEL GAMING project request — ' + service);
+  payload.append('_replyto', contactMethod === 'email' ? contact : '');
+  payload.append('name', name || 'Not provided');
+  payload.append('service', serviceLabel);
+  payload.append('voucher', voucherCode || 'None');
+  payload.append('contact_method', contactMethod || 'Not provided');
+  payload.append('contact_detail', contact || 'Not provided');
+  payload.append('project_details', message);
+  payload.append('reference_images', referenceImageCount ? referenceImageCount + ' selected locally; files are not uploaded.' : 'None');
+  submitButton.disabled = true;
   result.classList.remove('is-error');
-  const servicePrices = {'Gaming logo':'from €4.99','YouTube thumbnail':'from €4.99','Twitch / Discord graphics':'from €7.99','Video editing':'from €9.99','Something else':'quote after review'};
-  const selectedService = service === 'Create Your Own' ? `Create Your Own (€9.99) — ${customType}` : `${service}${servicePrices[service] ? ` (${servicePrices[service]})` : ''}`;
-  const serviceBg = ({'Gaming logo':'Лого за игра от €4,99','YouTube thumbnail':'Миниатюра за YouTube от €4,99','Twitch / Discord graphics':'Графики за Twitch / Discord от €7,99','Video editing':'Видео монтаж от €9,99','Something else':'Цена след преглед'})[service] || (service === 'Create Your Own' ? `Създай сам (€9,99) — ${({'Gaming logo':'Лого за игра','YouTube thumbnail':'Миниатюра за YouTube','Stream & Server Art':'Стрийм арт и графики за сървър','Video editing':'Видео монтаж'})[customType] || customType}` : service);
-  const imageNote = referenceImageCount ? ` · ${referenceImageCount} local reference image${referenceImageCount === 1 ? '' : 's'} selected` : '';
-  const imageNoteBg = referenceImageCount ? ` · избрани локално изображения за пример: ${referenceImageCount}` : '';
-  const contactMethodLabels = { discord: 'Discord', instagram: 'Instagram', email: 'Email' };
-  const contactMethodLabelsBg = { discord: 'Discord', instagram: 'Instagram', email: 'имейл' };
-  const contactPreview = contact ? ` · ${contactMethodLabels[contactMethod]}: ${contact}` : '';
-  const contactPreviewBg = contact ? ` · ${contactMethodLabelsBg[contactMethod]}: ${contact}` : '';
-  const englishPreview = `INQUIRY READY — ${selectedService}${name ? ` · ${name}` : ''}${contactPreview}${imageNote} — ${message} Gmail compose should open; sign in if asked, then press Send.`;
-  const bulgarianPreview = `ЗАЯВКАТА Е ГОТОВА — ${serviceBg}${name ? ` · ${name}` : ''}${contactPreviewBg}${imageNoteBg} — ${message} Трябва да се отвори ново писмо в Gmail; влез в акаунта, ако поиска, и натисни „Изпрати“.`;
-  setBilingualText(result, englishPreview, bulgarianPreview);
-  const emailBody = [
-    'VYREXEL GAMING — project inquiry',
-    `Service: ${selectedService}`,
-    `Name: ${name || 'Not provided'}`,
-    `Preferred contact: ${contact ? `${contactMethodLabels[contactMethod]} — ${contact}` : 'Not provided'}`,
-    `Reference images selected locally (not attached): ${referenceImageCount}`,
-    '',
-    'Project details:',
-    message
-  ].join('\n');
-  const emailSubject = `VYREXEL GAMING inquiry — ${service}`;
-  const gmailComposeUrl = new URL('https://mail.google.com/mail/u/0/');
-  gmailComposeUrl.searchParams.set('view', 'cm');
-  gmailComposeUrl.searchParams.set('fs', '1');
-  gmailComposeUrl.searchParams.set('to', inquiryRecipient);
-  gmailComposeUrl.searchParams.set('su', emailSubject);
-  gmailComposeUrl.searchParams.set('body', emailBody);
-  window.location.href = gmailComposeUrl.toString();
-  result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  setBilingualText(result, 'Sending your request…', 'Заявката се изпраща…');
+  try {
+    const response = await fetch('https://formsubmit.co/ajax/' + encodeURIComponent(inquiryRecipient), {
+      method: 'POST',
+      headers: { 'Accept': 'application/json' },
+      body: payload
+    });
+    const responseData = await response.json().catch(() => ({}));
+    const providerMessage = String(responseData.message || '');
+    if (/activation|verify/i.test(providerMessage)) throw new Error('EMAIL_ACTIVATION_REQUIRED');
+    if (!response.ok || String(responseData.success).toLowerCase() !== 'true') throw new Error('EMAIL_SEND_FAILED');
+    form.reset();
+    updateContactField(true);
+    updateCustomChoice();
+    setBilingualText(result, 'Done, have a nice day!', 'Готово, приятен ден!');
+    result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  } catch (error) {
+    if (error && error.message === 'EMAIL_ACTIVATION_REQUIRED') {
+      setBilingualText(result, 'Check the inbox for viktor.c123456789@gmail.com and confirm the one-time FormSubmit activation email before accepting requests.', 'Провери входящата поща на viktor.c123456789@gmail.com и потвърди еднократното писмо за активиране от FormSubmit.');
+    } else {
+      setBilingualText(result, 'The request could not be sent right now. Please try again in a moment.', 'Заявката не се изпрати. Опитай отново след малко.');
+    }
+    result.classList.add('is-error');
+  } finally {
+    submitButton.disabled = false;
+  }
 });
 
 document.querySelector('#inquiry-form').addEventListener('input', () => {

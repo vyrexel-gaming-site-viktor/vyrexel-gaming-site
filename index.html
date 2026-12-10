@@ -146,7 +146,8 @@
   </main>
   <footer class="footer wrap"><a class="brand" href="#home"><span class="brand-mark">V</span><span>VYREXEL<span class="brand-light"> GAMING</span></span></a><span>CREATED FOR THE NEXT LEVEL.</span><a href="#home">BACK TO TOP ↑</a><small>© 2025 VYREXEL GAMING · CREATIVE STUDIO</small></footer>
   <script src="script.js?v=half-price-20"></script>
-  <script src="promotions.js?v=jackpot-60"></script>
+  <script>if(new URLSearchParams(location.search).get('reset-demo-voucher')==='1'){try{localStorage.removeItem('vyrexel-bonus-claim-v1')}catch(e){}const u=new URL(location.href);u.searchParams.delete('reset-demo-voucher');history.replaceState(null,'',u.pathname+u.search+u.hash);const m=document.querySelector('#bonus-message');if(m)m.textContent='TEST RESET READY — play all 7 rounds to earn a fresh preview code. The timer starts only after you win.'}</script>
+<script src="promotions.js?v=jackpot-60"></script>
 </body>
 </html>
 

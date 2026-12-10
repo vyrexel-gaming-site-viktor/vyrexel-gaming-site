@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://vyrexel-gaming-site-viktor.github.io/vyrexel-gaming-site/sitemap.xml
+# Search engines may index this site.

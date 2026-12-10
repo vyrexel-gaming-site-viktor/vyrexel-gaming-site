@@ -26,3 +26,38 @@
 .voucher-win p .bg-translation{display:block;margin-top:3px;color:#b9a8c9;font-size:10px}
 .voucher-win small{display:block;margin-top:8px;color:#c4a5fd;font-size:10px}
 @media(max-width:620px){.service-price--discounted{gap:4px 7px}.service-price--discounted .price-current{font-size:17px}.voucher-input-row{grid-template-columns:minmax(0,1fr) auto}.voucher-code-row code{font-size:15px}}
+
+.voucher-celebration[hidden]{display:none!important}
+.voucher-celebration{position:fixed;inset:0;z-index:1200;display:grid;place-items:center;padding:18px;overflow:auto;isolation:isolate}
+.voucher-celebration-backdrop{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 40%,#321a08dd,#07050bf2 68%);backdrop-filter:blur(9px)}
+.voucher-celebration-card{position:relative;width:min(100%,560px);max-height:calc(100vh - 36px);overflow:auto;padding:28px clamp(20px,5vw,46px) 30px;border:1px solid #ffdc72;border-radius:12px;background:linear-gradient(155deg,#241305 0%,#110b17 48%,#100a12 100%);box-shadow:0 0 0 1px #ffcf4440,0 0 65px #ff9a1f55,0 30px 100px #000d;text-align:center;color:#fff4d1;animation:jackpot-card-impact .72s cubic-bezier(.15,1.3,.35,1) both}
+.voucher-celebration-card::before{position:absolute;inset:-55%;z-index:-1;content:"";background:repeating-conic-gradient(from 0deg at 50% 50%,#ffb31b00 0deg 9deg,#ffc94d19 10deg 11deg,#ffb31b00 12deg 20deg);animation:jackpot-rays 28s linear infinite;pointer-events:none}
+.voucher-celebration-card::after{position:absolute;inset:0;content:"";border-radius:inherit;background:linear-gradient(115deg,transparent 28%,#fff5 50%,transparent 57%);transform:translateX(-140%);animation:jackpot-shine 1.4s .35s ease-out both;pointer-events:none}
+.voucher-celebration-close{position:absolute;top:10px;right:13px;z-index:2;width:38px;height:38px;border:1px solid #ffe17b66;border-radius:50%;background:#130d12;color:#fff1b2;font-size:25px;line-height:1;cursor:pointer}
+.jackpot-reveal{position:relative;display:grid;place-items:center;width:100%;height:174px;margin:0 auto 2px;perspective:700px}
+.jackpot-radiance{position:absolute;width:174px;height:174px;border-radius:50%;background:radial-gradient(circle,#fff6bc 0%,#ffcf35a6 18%,#ff981b35 43%,transparent 71%);animation:jackpot-flash 1.3s ease-out both}
+.jackpot-radiance::before,.jackpot-radiance::after{position:absolute;inset:14%;content:"";border:1px solid #ffdc66;border-radius:50%;box-shadow:0 0 20px #ffc545;animation:jackpot-ring .95s ease-out both}
+.jackpot-radiance::after{animation-delay:.15s}
+.jackpot-token{position:relative;z-index:1;width:min(45vw,160px);height:auto;overflow:visible;filter:drop-shadow(0 11px 22px #ffac1baa);animation:jackpot-token-drop 1.12s cubic-bezier(.18,1.45,.38,1) both}
+.jackpot-spark{position:absolute;z-index:0;left:50%;top:50%;width:5px;height:27px;border-radius:50%;background:linear-gradient(#fff8a8,#ff9b18 60%,transparent);box-shadow:0 0 14px #ffd451;transform-origin:center;animation:jackpot-spark-burst .85s ease-out both}
+.voucher-celebration-kicker{position:relative;color:#ffd45e;font:800 10px "Space Grotesk",sans-serif;letter-spacing:.18em;text-transform:uppercase}
+.voucher-celebration-kicker span:first-child{color:#fff2b1}
+.voucher-celebration-kicker .bg-translation{display:block;margin-top:5px;color:#d4b68a!important;font-size:9px;letter-spacing:.02em}
+#voucher-celebration-title{position:relative;margin:15px 0 8px;color:#fff4d2;font:800 clamp(38px,9vw,66px)/.92 "Space Grotesk",sans-serif;letter-spacing:-.07em;text-shadow:0 3px 0 #7f390b,0 0 28px #ffb82e55}
+#voucher-celebration-title span{display:block;color:#ffca44;text-shadow:0 0 26px #ff9a26aa}
+#voucher-celebration-copy{position:relative;max-width:430px;margin:0 auto 16px;color:#f1dfc2;font-size:14px;line-height:1.55}
+#voucher-celebration-copy .bg-translation,.voucher-celebration-note .bg-translation{display:block;margin-top:5px;color:#cbb99f;font-size:12px}
+.voucher-celebration-timer{position:relative;display:inline-flex;align-items:center;gap:12px;margin:0 auto 12px;padding:9px 13px;border:1px solid #ffca5570;border-radius:6px;background:#ffb21a12;color:#ffe5a0;font:700 10px "Space Grotesk",sans-serif;letter-spacing:.1em}
+.voucher-celebration-timer strong{color:#fff6c1;font-size:15px;letter-spacing:.08em}
+.voucher-celebration-note{position:relative;margin:0 auto 18px;color:#d6c6ae;font-size:11px;line-height:1.5}
+.voucher-celebration-action{position:relative;display:inline-flex;align-items:center;gap:12px;padding:13px 20px;border:0;border-radius:5px;background:linear-gradient(120deg,#ffdc63,#ff9d20)!important;color:#201005!important;box-shadow:0 0 28px #ffb32360;font:800 11px "Space Grotesk",sans-serif;letter-spacing:.1em;cursor:pointer}
+.voucher-celebration-action .bg-translation{display:block;font-size:9px;letter-spacing:0}
+@keyframes jackpot-card-impact{0%{opacity:0;transform:translateY(25px) scale(.83)}65%{opacity:1;transform:translateY(-5px) scale(1.025)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes jackpot-rays{to{transform:rotate(360deg)}}
+@keyframes jackpot-shine{0%{transform:translateX(-140%)}100%{transform:translateX(140%)}}
+@keyframes jackpot-flash{0%{opacity:0;transform:scale(.25)}30%{opacity:1;transform:scale(1.12)}100%{opacity:.72;transform:scale(1)}}
+@keyframes jackpot-ring{0%{opacity:1;transform:scale(.45)}100%{opacity:0;transform:scale(1.75)}}
+@keyframes jackpot-token-drop{0%{opacity:0;transform:translateY(-74px) rotateY(540deg) scale(.18)}68%{opacity:1;transform:translateY(6px) rotateY(760deg) scale(1.12)}100%{opacity:1;transform:translateY(0) rotateY(720deg) scale(1)}}
+@keyframes jackpot-spark-burst{0%{opacity:0;transform:rotate(var(--angle)) translateY(0) scale(.25)}24%{opacity:1}100%{opacity:0;transform:rotate(var(--angle)) translateY(-96px) scale(1)}}
+@media(max-width:520px){.voucher-celebration-card{padding:24px 18px 22px}.jackpot-reveal{height:150px}.jackpot-radiance{width:148px;height:148px}.voucher-celebration-timer{gap:7px;padding:8px 9px;font-size:9px}.voucher-celebration-timer strong{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.voucher-celebration-card,.voucher-celebration-card::before,.voucher-celebration-card::after,.jackpot-radiance,.jackpot-radiance::before,.jackpot-radiance::after,.jackpot-token,.jackpot-spark{animation:none!important}}

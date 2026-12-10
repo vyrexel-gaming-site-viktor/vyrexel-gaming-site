@@ -43,7 +43,11 @@
       const saved = localStorage.getItem(claimStorageKey);
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (parsed && /^VXR20-[A-F0-9]{8}$/.test(parsed.code)) {
+        if (parsed && /^VXR(?:20|60)-[A-F0-9]{8}$/.test(parsed.code)) {
+          if (parsed.code.startsWith('VXR20-')) {
+            parsed.code = parsed.code.replace('VXR20-', 'VXR60-');
+            try { localStorage.setItem(claimStorageKey, JSON.stringify(parsed)); } catch (error) { /* Keep upgraded claim in memory. */ }
+          }
           if (!Number.isFinite(Date.parse(parsed.claimedAt))) {
             parsed.claimedAt = new Date().toISOString();
             try {
@@ -80,7 +84,7 @@
       for (let index = 0; index < bytes.length; index += 1) bytes[index] = Math.floor(Math.random() * 256);
     }
     const suffix = Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('').toUpperCase();
-    return `VXR20-${suffix}`;
+    return `VXR60-${suffix}`;
   }
 
   function formatPrice(value) {
@@ -92,8 +96,12 @@
     return Number.isFinite(claimedAt) ? claimedAt + voucherDurationMs : 0;
   }
 
+  function isVoucherRedeemed(claim) {
+    return Boolean(claim?.redeemedAt);
+  }
+
   function isVoucherActive(claim) {
-    return Boolean(claim) && expiresAtFor(claim) > Date.now();
+    return Boolean(claim) && !isVoucherRedeemed(claim) && expiresAtFor(claim) > Date.now();
   }
 
   function formatRemaining(milliseconds) {
@@ -115,7 +123,7 @@
         priceNode.dataset.pricePrefix = priceNode.querySelector('span')?.textContent || 'FROM / ОТ';
       }
 
-      const discounted = Math.round(basePrice * 100 * 0.8) / 100;
+      const discounted = Math.round(basePrice * 100 * 0.4) / 100;
       const prefix = document.createElement('span');
       prefix.className = 'price-prefix';
       prefix.textContent = priceNode.dataset.pricePrefix || 'FROM / ОТ';
@@ -125,14 +133,14 @@
       original.textContent = formatPrice(basePrice);
       const current = document.createElement('strong');
       current.className = 'price-current';
-      current.setAttribute('aria-label', `20 percent off: ${formatPrice(discounted)}`);
+      current.setAttribute('aria-label', `60 percent off: ${formatPrice(discounted)}`);
       current.textContent = formatPrice(discounted);
       const badge = document.createElement('span');
       badge.className = 'price-discount-badge';
-      badge.append(document.createTextNode('20% OFF'));
+      badge.append(document.createTextNode('60% OFF'));
       const bulgarianBadge = document.createElement('span');
       bulgarianBadge.className = 'bg-translation';
-      bulgarianBadge.textContent = '(20% отстъпка)';
+      bulgarianBadge.textContent = '(60% отстъпка)';
       badge.append(bulgarianBadge);
       priceNode.replaceChildren(prefix, original, current, badge);
       priceNode.classList.add('service-price--discounted');
@@ -144,8 +152,8 @@
         if (!basePrice) return;
         if (!option.dataset.baseLabel) option.dataset.baseLabel = option.textContent;
         const serviceName = option.dataset.baseLabel.split(' — ')[0];
-        const discounted = Math.round(basePrice * 100 * 0.8) / 100;
-        option.textContent = `${serviceName} — ${formatPrice(basePrice)} → ${formatPrice(discounted)} · 20% OFF`;
+        const discounted = Math.round(basePrice * 100 * 0.4) / 100;
+        option.textContent = `${serviceName} — ${formatPrice(basePrice)} → ${formatPrice(discounted)} · 60% OFF`;
       });
     }
   }
@@ -182,12 +190,30 @@
     if (copyButton) copyButton.disabled = false;
     voucherPanel.classList.remove('is-expired');
     voucherExpiry?.classList.remove('is-expired');
-    setBilingual(voucherWinLabel, 'BONUS UNLOCKED / 20% OFF', 'БОНУС ОТКЛЮЧЕН / 20% ОТСТЪПКА');
-    setBilingual(voucherWinCopy, 'Enter this code in the order form for a 20% price preview. It expires 24 hours after you win it.', 'Въведи кода във формуляра за преглед на цената с 20% отстъпка. Изтича 24 часа след спечелването му.');
+    setBilingual(voucherWinLabel, 'BONUS UNLOCKED / 60% OFF', 'БОНУС ОТКЛЮЧЕН / 60% ОТСТЪПКА');
+    setBilingual(voucherWinCopy, 'Enter this code in the order form for a 60% price preview. It expires 24 hours after you win it.', 'Въведи кода във формуляра за преглед на цената с 60% отстъпка. Изтича 24 часа след спечелването му.');
     voucherPanel.hidden = false;
   }
 
+  function showRedeemedVoucher() {
+    window.clearInterval(countdownInterval);
+    countdownInterval = null;
+    dismissCelebration();
+    renderBasePrices();
+    if (voucherPanel) voucherPanel.hidden = true;
+    if (voucherCode) { voucherCode.textContent = ''; voucherCode.hidden = true; }
+    if (voucherExpiry) voucherExpiry.hidden = true;
+    voucherCountdowns.forEach((element) => { element.textContent = ''; });
+    if (copyButton) copyButton.disabled = true;
+    if (voucherInput) { voucherInput.value = ''; voucherInput.disabled = true; }
+    if (applyButton) applyButton.disabled = true;
+    if (copyStatus) copyStatus.textContent = '';
+    setBilingual(bonusMessage, 'JACKPOT CLAIMED / REWARD USED', 'ДЖАКПОТЪТ Е ВЗЕТ / НАГРАДАТА Е ИЗПОЛЗВАНА');
+    setVoucherStatus('The 60% voucher was used on a confirmed order. The discount and timer have been removed.', 'Ваучерът с 60% отстъпка е използван при потвърдена поръчка. Отстъпката и таймерът са премахнати.');
+  }
+
   function showExpiredVoucher(claim) {
+    if (isVoucherRedeemed(claim)) { showRedeemedVoucher(); return; }
     window.clearInterval(countdownInterval);
     countdownInterval = null;
     dismissCelebration();
@@ -287,6 +313,7 @@
   function awardVoucher(average) {
     const existingClaim = readClaim();
     if (existingClaim) {
+      if (isVoucherRedeemed(existingClaim)) { showRedeemedVoucher(); return; }
       if (!isVoucherActive(existingClaim)) {
         showExpiredVoucher(existingClaim);
         return;
@@ -295,7 +322,7 @@
       showVoucher(existingClaim);
       startVoucherCountdown(existingClaim);
       setBilingual(bonusMessage, 'You already claimed your one-time voucher. Use it before the countdown ends.', 'Вече си получил еднократния ваучер. Използвай го преди броячът да изтече.');
-      setVoucherStatus('Your voucher is active. Enter the code for a 20% price preview before it expires; checkout is not connected.', 'Ваучерът е активен. Въведи кода за преглед на цената с 20% отстъпка преди да изтече; плащането не е свързано.');
+      setVoucherStatus('Your voucher is active. Enter the code for a 60% price preview before it expires; checkout is not connected.', 'Ваучерът е активен. Въведи кода за преглед на цената с 60% отстъпка преди да изтече; плащането не е свързано.');
       return;
     }
 
@@ -310,8 +337,8 @@
     showVoucher(claim);
     const storageNote = saved ? 'The code is saved in this browser.' : 'Keep the code visible; this browser could not save it for later.';
     const storageNoteBg = saved ? 'Кодът е запазен в този браузър.' : 'Запази кода; браузърът не успя да го съхрани за по-късно.';
-    setBilingual(bonusMessage, `Nice run — average ${average} ms! Congratulations, you won a 20% voucher. Your 24-hour timer has started. ${storageNote}`, `Страхотно! Средно ${average} ms — честито, спечели ваучер с 20% отстъпка. 24-часовият брояч започна. ${storageNoteBg}`);
-    setVoucherStatus('Voucher earned. Enter the code for a 20% price preview before the 24-hour timer ends; checkout is not connected.', 'Ваучерът е спечелен. Въведи кода за преглед на цената с 20% отстъпка преди да изтекат 24 часа; плащането не е свързано.');
+    setBilingual(bonusMessage, `Nice run — average ${average} ms! Congratulations, you won a 60% voucher. Your 24-hour timer has started. ${storageNote}`, `Страхотно! Средно ${average} ms — честито, спечели ваучер с 60% отстъпка. 24-часовият брояч започна. ${storageNoteBg}`);
+    setVoucherStatus('Voucher earned. Enter the code for a 60% price preview before the 24-hour timer ends; checkout is not connected.', 'Ваучерът е спечелен. Въведи кода за преглед на цената с 60% отстъпка преди да изтекат 24 часа; плащането не е свързано.');
     startVoucherCountdown(claim);
     showCelebration(claim);
   }
@@ -333,10 +360,10 @@
     const selectedService = serviceSelect?.value || '';
     const basePrice = servicePrices[selectedService];
     if (basePrice) {
-      const discounted = Math.round(basePrice * 100 * 0.8) / 100;
+      const discounted = Math.round(basePrice * 100 * 0.4) / 100;
       setVoucherStatus(`Code accepted: ${formatPrice(basePrice)} → ${formatPrice(discounted)} for ${selectedService}. Preview only; checkout is unavailable.`, `Кодът е приет: ${formatPrice(basePrice)} → ${formatPrice(discounted)} за ${selectedService}. Само преглед; плащането не е свързано.`);
     } else {
-      setVoucherStatus('Code accepted. Choose a service to see its 20% discount preview. Checkout is unavailable.', 'Кодът е приет. Избери услуга, за да видиш цената с 20% отстъпка. Плащането не е свързано.');
+      setVoucherStatus('Code accepted. Choose a service to see its 60% discount preview. Checkout is unavailable.', 'Кодът е приет. Избери услуга, за да видиш цената с 60% отстъпка. Плащането не е свързано.');
     }
   }
 
@@ -365,12 +392,14 @@
 
   const existingClaim = readClaim();
   if (existingClaim) {
-    if (isVoucherActive(existingClaim)) {
+    if (isVoucherRedeemed(existingClaim)) {
+      showRedeemedVoucher();
+    } else if (isVoucherActive(existingClaim)) {
       renderDiscountPrices();
       showVoucher(existingClaim);
       startVoucherCountdown(existingClaim);
       setBilingual(bonusMessage, 'Your one-time voucher is active. The countdown shows how long you have left.', 'Еднократният ти ваучер е активен. Броячът показва колко време ти остава.');
-      setVoucherStatus('Enter your saved code for a 20% price preview before it expires. Checkout is not connected.', 'Въведи запазения код за преглед на цената с 20% отстъпка преди да изтече. Плащането не е свързано.');
+      setVoucherStatus('Enter your saved code for a 60% price preview before it expires. Checkout is not connected.', 'Въведи запазения код за преглед на цената с 60% отстъпка преди да изтече. Плащането не е свързано.');
       showCelebration(existingClaim);
     } else {
       showExpiredVoucher(existingClaim);
@@ -380,5 +409,16 @@
   window.addEventListener('vyrexel:bonus-finished', (event) => {
     const average = Number(event.detail?.average);
     if (Number.isFinite(average)) awardVoucher(average);
+  });
+
+  window.addEventListener('vyrexel:order-completed', (event) => {
+    if (event.detail?.success !== true) return;
+    const claim = readClaim();
+    if (!claim || !isVoucherActive(claim)) return;
+    const submittedCode = String(event.detail?.voucherCode || '').trim().toUpperCase();
+    if (submittedCode && submittedCode !== claim.code) return;
+    claim.redeemedAt = new Date().toISOString();
+    saveClaim(claim);
+    showRedeemedVoucher();
   });
 })();

@@ -1,0 +1,524 @@
+const menuButton = document.querySelector('.menu-toggle');
+const nav = document.querySelector('.nav');
+
+const snowLayer = document.querySelector('#holiday-snow');
+if (snowLayer && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  for (let i = 0; i < 28; i += 1) {
+    const flake = document.createElement('i');
+    flake.className = 'snowflake';
+    flake.style.setProperty('--left', `${Math.random() * 100}%`);
+    flake.style.setProperty('--size', `${2 + Math.random() * 4}px`);
+    flake.style.setProperty('--fall-time', `${13 + Math.random() * 17}s`);
+    flake.style.setProperty('--delay', `${-Math.random() * 28}s`);
+    flake.style.setProperty('--drift', `${-35 + Math.random() * 70}px`);
+    snowLayer.append(flake);
+  }
+}
+
+document.querySelectorAll('.hero-copy h1, .section-head h2, .about-copy h2, .contact-copy h2').forEach((heading, index) => {
+  heading.classList.add('growth-chart-host');
+  const chart = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  chart.setAttribute('class', 'growth-chart');
+  chart.setAttribute('viewBox', '0 0 100 100');
+  chart.setAttribute('preserveAspectRatio', 'none');
+  chart.setAttribute('aria-hidden', 'true');
+  chart.innerHTML = '<path class="growth-chart-grid" d="M0 25H100 M0 50H100 M0 75H100 M25 0V100 M50 0V100 M75 0V100"/><path class="growth-chart-line" d="M0 84 L8 74 L16 78 L24 61 L32 67 L40 52 L48 58 L56 45 L64 51 L72 37 L80 43 L88 27 L100 20"><animate attributeName="d" dur="4.8s" repeatCount="indefinite" values="M0 84 L8 74 L16 78 L24 61 L32 67 L40 52 L48 58 L56 45 L64 51 L72 37 L80 43 L88 27 L100 20;M0 78 L8 71 L16 76 L24 57 L32 64 L40 48 L48 54 L56 40 L64 47 L72 32 L80 38 L88 22 L100 16;M0 87 L8 79 L16 82 L24 69 L32 73 L40 58 L48 63 L56 51 L64 56 L72 43 L80 48 L88 34 L100 28;M0 81 L8 73 L16 79 L24 60 L32 68 L40 50 L48 57 L56 43 L64 49 L72 35 L80 41 L88 24 L100 18;M0 84 L8 74 L16 78 L24 61 L32 67 L40 52 L48 58 L56 45 L64 51 L72 37 L80 43 L88 27 L100 20"/></path><circle class="growth-chart-dot" cx="0" cy="84" r="2.4"><animate attributeName="cx" dur="5.8s" repeatCount="indefinite" values="0;8;16;24;32;40;48;56;64;72;80;88;100;0"/><animate attributeName="cy" dur="5.8s" repeatCount="indefinite" values="84;74;78;61;67;52;58;45;51;37;43;27;20;84"/><animate attributeName="opacity" dur="5.8s" repeatCount="indefinite" values="1;1;1;1;1;1;1;1;1;1;1;1;0;0"/></circle>';
+  chart.style.setProperty('--chart-delay', `${index * -0.8}s`);
+  heading.prepend(chart);
+});
+
+menuButton.addEventListener('click', () => {
+  const isOpen = nav.classList.toggle('open');
+  menuButton.setAttribute('aria-expanded', String(isOpen));
+  menuButton.setAttribute('aria-label', isOpen ? 'Close menu' : 'Open menu');
+});
+
+nav.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => {
+  nav.classList.remove('open');
+  menuButton.setAttribute('aria-expanded', 'false');
+  menuButton.setAttribute('aria-label', 'Open menu');
+}));
+
+const helpAiPanel = document.querySelector('#help-ai-panel');
+const helpAiInput = document.querySelector('#help-ai-input');
+const helpAiMessages = document.querySelector('#help-ai-messages');
+document.querySelector('#help-ai-toggle').addEventListener('click', () => {
+  helpAiPanel.hidden = !helpAiPanel.hidden;
+  if (!helpAiPanel.hidden) helpAiInput.focus();
+});
+document.querySelector('#help-ai-close').addEventListener('click', () => {
+  helpAiPanel.hidden = true;
+});
+function addHelpAiMessage(english, bulgarian, className) {
+  const message = document.createElement('div');
+  message.className = `help-ai-message ${className}`;
+  const englishLine = document.createElement('span');
+  englishLine.textContent = english;
+  const bulgarianLine = document.createElement('span');
+  bulgarianLine.className = 'bg-translation';
+  bulgarianLine.textContent = `(${bulgarian})`;
+  message.append(englishLine, bulgarianLine);
+  helpAiMessages.append(message);
+  helpAiMessages.scrollTop = helpAiMessages.scrollHeight;
+}
+function getHelpAiReply(question) {
+  const text = question.toLowerCase();
+  if (text.includes('price') || text.includes('cost') || text.includes('цена') || text.includes('колко')) return ['Starting prices: gaming logos €4.99, thumbnails €4.99, stream/server art €7.99, video editing €9.99, and one custom design €9.99. AI image creation is coming soon. Card payment is not available yet.', 'Начални цени: гейминг лого €4,99, миниатюра €4,99, стрийм/сървър арт €7,99, видео монтаж €9,99 и един персонален дизайн €9,99. AI генерирането предстои. Плащането с карта още не е достъпно.'];
+  if (text.includes('logo') || text.includes('thumbnail') || text.includes('thumb') || text.includes('stream') || text.includes('video') || text.includes('дизайн') || text.includes('лого')) return ['Choose a service card to see examples, or open Create Your Own to select one design type and describe your idea.', 'Избери карта с услуга, за да видиш примери, или отвори Create Your Own, избери вид дизайн и опиши идеята си.'];
+  if (text.includes('image') || text.includes('picture') || text.includes('photo') || text.includes('снимка')) return ['For Create Your Own or AI NEXT LEVEL, you can choose reference pictures from your folder. They stay in this browser and are not uploaded.', 'При Create Your Own или AI NEXT LEVEL можеш да избереш примерни снимки от папката си. Те остават в браузъра и не се качват никъде.'];
+  if (text.includes('pc') || text.includes('computer') || text.includes('компют') || text.includes('конфигурац')) return ['Open PC Config AI in the main menu, enter your budget in euros, and choose what you will use the PC for. It gives sample parts, not live prices.', 'Отвори PC Config AI от главното меню, въведи бюджет в евро и избери за какво ще използваш компютъра. Ще видиш примерни части, не актуални цени.'];
+  if (text.includes('ai') || text.includes('generate') || text.includes('изкуствен')) return ['AI NEXT LEVEL currently prepares a design request preview. A live AI image generator is not connected yet.', 'AI NEXT LEVEL засега подготвя преглед на заявката за дизайн. Истински AI генератор на изображения още не е свързан.'];
+  if (text.includes('order') || text.includes('buy') || text.includes('pay') || text.includes('поръч') || text.includes('плащ')) return ['The inquiry form currently shows a preview only. It does not send an order or accept payment yet.', 'Формата за запитване засега показва само преглед. Все още не изпраща поръчка и не приема плащане.'];
+  return ['You can ask me about the design services, starting prices, adding reference images, or the AI NEXT LEVEL option.', 'Можеш да попиташ за услугите за дизайн, началните цени, добавянето на примерни снимки или опцията AI NEXT LEVEL.'];
+}
+document.querySelector('#help-ai-form').addEventListener('submit', (event) => {
+  event.preventDefault();
+  const question = helpAiInput.value.trim();
+  if (!question) return;
+  addHelpAiMessage(question, question, 'user-message');
+  const [reply, replyBg] = getHelpAiReply(question);
+  addHelpAiMessage(reply, replyBg, 'assistant-message');
+  helpAiInput.value = '';
+  helpAiInput.focus();
+});
+
+document.querySelector('#pc-config-form').addEventListener('submit', (event) => {
+  event.preventDefault();
+  const formData = new FormData(event.currentTarget);
+  const budget = Number(formData.get('budget'));
+  const use = String(formData.get('use'));
+  const result = document.querySelector('#pc-config-result');
+  if (!Number.isFinite(budget) || budget < 300 || budget > 3000) {
+    result.replaceChildren();
+    const error = document.createElement('p');
+    error.textContent = 'Enter a budget from €300 to €3,000. (Въведи бюджет от €300 до €3 000.)';
+    result.append(error);
+    return;
+  }
+
+  const parts = [];
+  let title = `€${budget.toLocaleString('en')} sample gaming build`;
+  let tier = '';
+  let note = 'This is a sample parts direction, not a live-priced cart. Check local prices, condition, compatibility, and warranty before buying.';
+  let noteBg = 'Това е примерна посока за частите, не кошница с актуални цени. Преди покупка провери местните цени, състоянието, съвместимостта и гаранцията.';
+  const addPart = (en, spec, bgLabel, bgSpec) => parts.push([en, spec, bgLabel, bgSpec]);
+  if (budget < 400) {
+    tier = 'BUDGET / USED ONLY';
+    title = `€${budget.toLocaleString('en')} used starter gaming PC`;
+    addPart('CPU', 'Used AMD Ryzen 5 4500 or Intel Core i5 8th-gen class.', 'Процесор', 'Употребяван AMD Ryzen 5 4500 или клас Intel Core i5 от 8-мо поколение.');
+    addPart('Graphics card', 'Used GeForce GTX 1650 4 GB; check card condition and power connector.', 'Видеокарта', 'Употребявана GeForce GTX 1650 4 GB; провери състоянието и захранващия конектор.');
+    addPart('Motherboard', 'AM4 A520/A320 for Ryzen, or a matching board if choosing an office-PC bundle.', 'Дънна платка', 'AM4 A520/A320 за Ryzen или съвместима платка, ако избереш готов офис компютър.');
+    addPart('Memory + storage', '16 GB DDR4 and a 480–512 GB SSD; used parts may vary.', 'Памет + диск', '16 GB DDR4 и 480–512 GB SSD; употребяваните части може да са различни.');
+    addPart('Power + case', 'Use the PSU already in a tested bundle only if it has the right wattage, connectors, and space for the GPU.', 'Захранване + кутия', 'Използвай захранването от проверен комплект само ако има достатъчна мощност, правилните конектори и място за видеокартата.');
+    note = 'At this budget, look for a tested used PC; a new gaming tower for €300 is not realistic. Ask an adult to inspect it with you.';
+    noteBg = 'При този бюджет търси проверен употребяван компютър; нов геймърски компютър за €300 не е реалистичен. Помоли възрастен да го провери с теб.';
+  } else if (budget < 600) {
+    tier = 'ENTRY / VALUE BUILD';
+    title = `€${budget.toLocaleString('en')} entry gaming PC`;
+    addPart('CPU', 'AMD Ryzen 5 4500, 6 cores / 12 threads.', 'Процесор', 'AMD Ryzen 5 4500, 6 ядра / 12 нишки.');
+    addPart('Graphics card', 'Used Radeon RX 6600 8 GB or GeForce GTX 1650, depending on local deals.', 'Видеокарта', 'Употребявана Radeon RX 6600 8 GB или GeForce GTX 1650 според местните оферти.');
+    addPart('Motherboard', 'AM4 A520 or B550 mATX; check BIOS compatibility.', 'Дънна платка', 'AM4 A520 или B550 mATX; провери съвместимостта на BIOS.');
+    addPart('Memory + storage', '16 GB DDR4 dual-channel and 500 GB NVMe SSD.', 'Памет + диск', '16 GB DDR4 в двуканален режим и 500 GB NVMe SSD.');
+    addPart('Power + case', 'Quality 550 W PSU and an airflow case; confirm the GPU fits.', 'Захранване + кутия', 'Качествено 550 W захранване и кутия с добър въздушен поток; провери дали видеокартата се побира.');
+    note = 'This tier usually depends on used parts or discounts. Check the GPU, PSU, and warranty before paying.';
+    noteBg = 'Този клас обикновено разчита на употребявани части или намаления. Преди плащане провери видеокартата, захранването и гаранцията.';
+  } else if (budget < 900) {
+    tier = '1080P GAMING';
+    title = `€${budget.toLocaleString('en')} 1080p gaming PC`;
+    addPart('CPU', 'AMD Ryzen 5 5600, 6 cores / 12 threads.', 'Процесор', 'AMD Ryzen 5 5600, 6 ядра / 12 нишки.');
+    addPart('Graphics card', 'AMD Radeon RX 7600 8 GB; compare with RX 6600 if it is much cheaper.', 'Видеокарта', 'AMD Radeon RX 7600 8 GB; сравни с RX 6600, ако е значително по-евтина.');
+    addPart('Motherboard', 'AM4 B550 mATX board.', 'Дънна платка', 'AM4 B550 mATX.');
+    addPart('Memory', use === 'gaming' ? '16 GB (2×8 GB) DDR4-3200; move to 32 GB if the budget allows.' : '32 GB (2×16 GB) DDR4-3200 for streaming or editing.', 'Памет', use === 'gaming' ? '16 GB (2×8 GB) DDR4-3200; избери 32 GB, ако бюджетът позволява.' : '32 GB (2×16 GB) DDR4-3200 за стрийм или монтаж.');
+    addPart('Storage', '1 TB NVMe SSD.', 'Диск', '1 TB NVMe SSD.');
+    addPart('Power + case', '650 W 80+ Bronze PSU and a ventilated mATX case.', 'Захранване + кутия', '650 W 80+ Bronze захранване и проветрива mATX кутия.');
+  } else if (budget < 1300) {
+    tier = 'AM5 / MODERN MID-RANGE';
+    title = `€${budget.toLocaleString('en')} modern gaming PC`;
+    addPart('CPU', 'AMD Ryzen 5 7500F, 6 cores / 12 threads (AM5).', 'Процесор', 'AMD Ryzen 5 7500F, 6 ядра / 12 нишки (AM5).');
+    addPart('Graphics card', 'AMD Radeon RX 9060 XT 16 GB class; select a card that fits the remaining budget.', 'Видеокарта', 'Клас AMD Radeon RX 9060 XT 16 GB; избери модел, който влиза в оставащия бюджет.');
+    addPart('Motherboard', 'B650 mATX board; check BIOS and case fit.', 'Дънна платка', 'B650 mATX; провери BIOS и размера на кутията.');
+    addPart('Memory', '32 GB (2×16 GB) DDR5-6000.', 'Памет', '32 GB (2×16 GB) DDR5-6000.');
+    addPart('Storage', '1 TB PCIe 4.0 NVMe SSD.', 'Диск', '1 TB PCIe 4.0 NVMe SSD.');
+    addPart('Power + case', 'Quality 750 W PSU and airflow case.', 'Захранване + кутия', 'Качествено 750 W захранване и кутия с добър въздушен поток.');
+  } else if (budget < 2000) {
+    tier = '1440P PERFORMANCE';
+    title = `€${budget.toLocaleString('en')} 1440p performance PC`;
+    addPart('CPU', 'AMD Ryzen 5 9600X (AM5).', 'Процесор', 'AMD Ryzen 5 9600X (AM5).');
+    addPart('Graphics card', use === 'editing' ? 'NVIDIA GeForce RTX 5070 class for supported creator features; compare current prices.' : 'AMD Radeon RX 9070 16 GB class; check current price and stock.', 'Видеокарта', use === 'editing' ? 'Клас NVIDIA GeForce RTX 5070 за съвместими творчески функции; сравни текущите цени.' : 'Клас AMD Radeon RX 9070 16 GB; провери актуалната цена и наличността.');
+    addPart('Motherboard', 'B650 ATX/mATX with the ports and Wi-Fi you need.', 'Дънна платка', 'B650 ATX/mATX с нужните портове и Wi-Fi.');
+    addPart('Memory', use === 'editing' ? '64 GB (2×32 GB) DDR5-6000 if editing projects are large; otherwise 32 GB.' : '32 GB (2×16 GB) DDR5-6000.', 'Памет', use === 'editing' ? '64 GB (2×32 GB) DDR5-6000 за големи монтажни проекти; иначе 32 GB.' : '32 GB (2×16 GB) DDR5-6000.');
+    addPart('Storage', '1–2 TB PCIe 4.0 NVMe SSD.', 'Диск', '1–2 TB PCIe 4.0 NVMe SSD.');
+    addPart('Power + case', '750 W Gold PSU and a roomy airflow case.', 'Захранване + кутия', '750 W Gold захранване и просторна кутия с добър въздушен поток.');
+  } else if (budget < 2500) {
+    tier = 'HIGH-END / 1440P';
+    title = `€${budget.toLocaleString('en')} high-end gaming PC`;
+    addPart('CPU', 'AMD Ryzen 5 7500F (AM5), chosen to leave more budget for the GPU.', 'Процесор', 'AMD Ryzen 5 7500F (AM5), за да остане повече бюджет за видеокартата.');
+    addPart('Graphics card', use === 'editing' ? 'NVIDIA GeForce RTX 5070 Ti 16 GB class for supported editing/streaming features.' : 'AMD Radeon RX 9070 XT 16 GB class for high-detail 1440p gaming.', 'Видеокарта', use === 'editing' ? 'Клас NVIDIA GeForce RTX 5070 Ti 16 GB за съвместими функции за монтаж/стрийм.' : 'Клас AMD Radeon RX 9070 XT 16 GB за детайлни игри на 1440p.');
+    addPart('Motherboard', 'B650 mATX/ATX with BIOS Flashback.', 'Дънна платка', 'B650 mATX/ATX с BIOS Flashback.');
+    addPart('Memory', '32 GB (2×16 GB) DDR5-6000.', 'Памет', '32 GB (2×16 GB) DDR5-6000.');
+    addPart('Storage', '1–2 TB PCIe 4.0 NVMe SSD.', 'Диск', '1–2 TB PCIe 4.0 NVMe SSD.');
+    addPart('Power + case', '750 W ATX 3.1 PSU and mesh-front case; check GPU length and connectors.', 'Захранване + кутия', '750 W ATX 3.1 и кутия с мрежеста предна част; провери дължината и конекторите на видеокартата.');
+  } else {
+    tier = 'ENTHUSIAST / 4K-READY';
+    title = `€${budget.toLocaleString('en')} enthusiast gaming PC`;
+    addPart('CPU', 'AMD Ryzen 7 9800X3D class for high-end gaming; compare a Ryzen 7 7800X3D deal if needed.', 'Процесор', 'Клас AMD Ryzen 7 9800X3D за мощен гейминг; сравни с оферта за Ryzen 7 7800X3D.');
+    addPart('Graphics card', 'NVIDIA GeForce RTX 5080 16 GB class; exact model depends on live local pricing.', 'Видеокарта', 'Клас NVIDIA GeForce RTX 5080 16 GB; точният модел зависи от актуалните местни цени.');
+    addPart('Motherboard', 'B850 ATX board with the ports, Wi-Fi, and BIOS features you need.', 'Дънна платка', 'B850 ATX с нужните портове, Wi-Fi и BIOS функции.');
+    addPart('Memory', use === 'editing' ? '64 GB (2×32 GB) DDR5-6000 for large editing workloads.' : '32 GB (2×16 GB) DDR5-6000; 64 GB is an optional upgrade.', 'Памет', use === 'editing' ? '64 GB (2×32 GB) DDR5-6000 за големи монтажни проекти.' : '32 GB (2×16 GB) DDR5-6000; 64 GB е възможно надграждане.');
+    addPart('Storage', '2 TB PCIe 4.0 NVMe SSD.', 'Диск', '2 TB PCIe 4.0 NVMe SSD.');
+    addPart('Power + case', '850 W Gold ATX 3.1 PSU, high-airflow case, and a strong CPU cooler.', 'Захранване + кутия', '850 W Gold ATX 3.1, кутия с добър въздушен поток и качествен охладител за процесора.');
+  }
+  if (use === 'gaming-stream' || use === 'editing') title = `€${budget.toLocaleString('en')} gaming + ${use === 'editing' ? 'editing' : 'streaming'} sample build`;
+  result.replaceChildren();
+  const kicker = document.createElement('div'); kicker.className = 'eyebrow'; kicker.textContent = `PC CONFIG AI / SAMPLE · ${tier}`;
+  const heading = document.createElement('h3'); heading.textContent = title;
+  const intro = document.createElement('p'); intro.textContent = 'Suggested parts (tower only; monitor and accessories not included): (Примерни части само за компютъра; мониторът и аксесоарите не са включени.)';
+  const list = document.createElement('ul');
+  parts.forEach(([label, english, labelBg, bulgarian]) => {
+    const row = document.createElement('li');
+    const strong = document.createElement('strong'); strong.textContent = `${label} / ${labelBg}: `;
+    row.append(strong, document.createTextNode(`${english} (${bulgarian})`)); list.append(row);
+  });
+  const warning = document.createElement('p'); warning.className = 'pc-config-warning'; warning.textContent = `${note} (${noteBg})`;
+  const sources = document.createElement('p'); sources.className = 'pc-config-sources'; sources.append('Reference guides: ');
+  const sourceA = document.createElement('a'); sourceA.href = 'https://www.elitegear.io/builds/gaming-pc-300-euro/'; sourceA.target = '_blank'; sourceA.rel = 'noopener'; sourceA.textContent = '€300 used-build guide';
+  const sourceB = document.createElement('a'); sourceB.href = 'https://www.gaminghardwareguide.de/gaming-pc-2000-euro/'; sourceB.target = '_blank'; sourceB.rel = 'noopener'; sourceB.textContent = '€2,000 parts list';
+  const sourceC = document.createElement('a'); sourceC.href = 'https://www.computerbase.de/artikel/grafikkarten/rangliste.2487/'; sourceC.target = '_blank'; sourceC.rel = 'noopener'; sourceC.textContent = 'GPU price history';
+  sources.append(sourceA, document.createTextNode(' · '), sourceB, document.createTextNode(' · '), sourceC);
+  result.append(kicker, heading, intro, list, warning, sources);
+});
+
+const galleryContent = {
+  logos: {
+    title: 'OFFICIAL GAME LOGOS', intro: 'Recognizable original logos for the four games, shown as visual references.', introBg: 'Разпознаваеми оригинални лога на четирите игри, показани като визуални референции.', label: 'GAME MARK / REFERENCE',
+    items: [
+      ['fortnite', 'FORTNITE', 'Fortnite', 'OFFICIAL GAME LOGO'], ['cs2', 'CS2', 'Counter-Strike 2', 'OFFICIAL GAME LOGO'],
+      ['valorant', 'VALORANT', 'VALORANT', 'OFFICIAL GAME LOGO'], ['roblox', 'ROBLOX', 'ROBLOX', 'OFFICIAL GAME LOGO']
+    ]
+  },
+  thumbnails: {
+    title: 'YOUTUBE THUMBNAILS', intro: 'Four bold thumbnail concepts designed to make each video easy to spot.', introBg: 'Четири впечатляващи идеи за миниатюри, които помагат всяко видео да се открои.', label: 'YOUTUBE / THUMBNAIL',
+    items: [
+      ['fortnite', 'FORTNITE', 'INFINITE ROYAL', 'NEW SEASON'], ['cs2', 'CS2', '1V4 CLUTCH', 'NO WAY!'],
+      ['valorant', 'VALORANT', 'ACE!', 'LAST ROUND'], ['roblox', 'ROBLOX', 'I BUILT THIS', 'SECRET BASE']
+    ]
+  },
+  stream: {
+    title: 'STREAM & SERVER ART', intro: 'Four distinct stream and community designs with real game artwork and different backgrounds.', introBg: 'Четири различни дизайна за стрийм и общност с истински игрови изображения и различни фонове.', label: 'STREAM / COMMUNITY',
+    items: [
+      ['fortnite', 'FORTNITE', 'STORM ZONE', 'STREAM STARTING'], ['cs2', 'CS2', 'CLUTCH UNIT', 'MATCH LIVE'],
+      ['valorant', 'VALORANT', 'NOVA STRIKE', 'QUEUE UP'], ['roblox', 'ROBLOX', 'BLOCKFORGE', 'JOIN THE SERVER']
+    ]
+  },
+  video: {
+    title: 'FORTNITE GAMEPLAY EDITS', intro: 'Four muted highlights from Viktor’s Fortnite gameplay. They start automatically and loop; use the player controls to pause or replay.', introBg: 'Четири клипа без звук от играта на Viktor във Fortnite. Пускат се автоматично и се повтарят; използвай контролите на видеото, за да ги спреш или пуснеш отново.', label: 'VIDEO / GAMEPLAY HIGHLIGHTS',
+    items: [
+      ['fortnite', 'FORTNITE', 'INFINITE ROYAL', 'FIRST 20 SECONDS', 'infinite-royal-first-20-seconds.mp4'],
+      ['fortnite', 'FORTNITE', 'ELIMINATION HIGHLIGHT', '12-SECOND CUT', 'fortnite-highlight-12s.mp4'],
+      ['fortnite', 'FORTNITE', 'GAMEPLAY HIGHLIGHT', '15-SECOND CUT', 'fortnite-highlight-15s.mp4'],
+      ['fortnite', 'FORTNITE', 'GAMEPLAY HIGHLIGHT', '19-SECOND CUT', 'fortnite-highlight-19s.mp4']
+    ]
+  }
+};
+
+const gameLogoFiles = {
+  fortnite: 'Fortnite_BR_2022_Logo.svg',
+  cs2: 'Counter-Strike_2_logo.svg',
+  valorant: 'Valorant_logo.svg',
+  roblox: 'Roblox_Logo_2022.svg'
+};
+const gameLogoUrl = (game) => `https://commons.wikimedia.org/wiki/Special:FilePath/${gameLogoFiles[game]}`;
+const gameArtFiles = {
+  fortnite: 'https://cms-assets.unrealengine.com/cm6l5gfpm05kr07my04cqgy2x/resize%3Dwidth%3A1024/quality%3Dvalue%3A80/output%3Dformat%3Awebp/cmx0uvp6mnmid07n2dtynrj5i',
+  cs2: 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/730/extras/87184cdf8045cdc8b7a83be42802e634.avif?t=1793054556',
+  valorant: 'https://media.valorant-api.com/agents/add6443a-41bd-e414-f6ad-e58d267f4e95/fullportrait.png',
+  roblox: 'https://prod.docsiteassets.roblox.com/assets/avatar/AvatarSample.png'
+};
+
+const gallery = document.querySelector('#service-gallery');
+const galleryTitle = document.querySelector('#gallery-title');
+const galleryIntro = document.querySelector('#gallery-intro');
+const galleryKicker = document.querySelector('#gallery-kicker');
+const galleryCards = document.querySelector('#gallery-cards');
+
+function setBilingualText(element, englishText, bulgarianText) {
+  const english = document.createElement('span');
+  english.textContent = englishText;
+  const bulgarian = document.createElement('span');
+  bulgarian.className = 'bg-translation';
+  bulgarian.textContent = `(${bulgarianText})`;
+  element.replaceChildren(english, bulgarian);
+}
+
+function setBilingualHtml(element, englishHtml, bulgarianText) {
+  const english = document.createElement('span');
+  english.innerHTML = englishHtml;
+  const bulgarian = document.createElement('span');
+  bulgarian.className = 'bg-translation';
+  bulgarian.textContent = `(${bulgarianText})`;
+  element.replaceChildren(english, bulgarian);
+}
+
+function showGallery(category) {
+  const content = galleryContent[category];
+  if (!content) return;
+  galleryTitle.textContent = content.title;
+  setBilingualText(galleryIntro, content.intro, content.introBg);
+  galleryKicker.textContent = `${content.label} / ${String(content.items.length).padStart(2, '0')}`;
+  galleryCards.classList.toggle('video-gallery-cards', category === 'video');
+  galleryCards.replaceChildren();
+  content.items.forEach(([game, gameName, headline, subline, mediaFile], index) => {
+    const card = document.createElement('article');
+    card.className = `gallery-card game-${game} service-${category}`;
+    const visual = category === 'logos'
+      ? `<div class="gallery-visual logo-visual"><img class="game-logo-feature" src="${gameLogoUrl(game)}" alt="${gameName} official logo" loading="lazy" referrerpolicy="no-referrer"><small>${subline}</small></div>`
+      : category === 'thumbnails'
+        ? `<div class="gallery-visual thumbnail-visual"><strong>${headline}</strong><span>${subline}</span><i class="visual-spark">✦</i></div>`
+        : category === 'stream'
+          ? `<div class="gallery-visual stream-visual"><img class="stream-art-image" src="${gameArtFiles[game]}" alt="${gameName} game artwork" loading="lazy" referrerpolicy="no-referrer"><div class="stream-window"><span class="live-dot">● LIVE</span><b>${headline}</b><small>${subline}</small></div><div class="stream-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>`
+        : `<div class="gameplay-preview"><video muted autoplay loop playsinline controls preload="metadata" aria-label="${gameName} gameplay: ${headline}"><source src="${mediaFile}" type="video/mp4"></video></div>`;
+    card.innerHTML = `<div class="gallery-card-top"><span>${gameName}</span><span>0${index + 1} / ${String(content.items.length).padStart(2, '0')}</span></div>${visual}<p class="gallery-card-caption">${headline}<span>${category === 'logos' ? 'IDENTITY CONCEPT' : category === 'thumbnails' ? 'THUMBNAIL CONCEPT' : category === 'stream' ? 'STREAM PACKAGE' : subline}</span></p>`;
+    if (category !== 'video' && category !== 'logos') {
+      const gameLogo = document.createElement('img');
+      gameLogo.className = 'game-logo-stamp';
+      gameLogo.src = gameLogoUrl(game);
+      gameLogo.alt = `${gameName} original logo`;
+      gameLogo.loading = 'lazy';
+      card.querySelector('.gallery-visual').append(gameLogo);
+    }
+    const motionToggle = card.querySelector('.motion-toggle');
+    if (motionToggle) {
+      card.querySelector('.video-visual').classList.add('is-playing');
+      motionToggle.setAttribute('aria-pressed', 'true');
+      motionToggle.textContent = 'Ⅱ PAUSE PREVIEW';
+      motionToggle.addEventListener('click', () => {
+        const playing = card.querySelector('.video-visual').classList.toggle('is-playing');
+        motionToggle.setAttribute('aria-pressed', String(playing));
+        motionToggle.textContent = playing ? 'Ⅱ PAUSE PREVIEW' : '▶ PLAY PREVIEW';
+      });
+    }
+    galleryCards.append(card);
+  });
+  const disclaimer = document.querySelector('.gallery-disclaimer');
+  if (category === 'logos') {
+    setBilingualHtml(disclaimer, 'Official game marks shown as identification references, not as VYREXEL designs. Sources: <a href="https://commons.wikimedia.org/wiki/File:Fortnite_BR_2022_Logo.svg" target="_blank" rel="noopener">Fortnite</a> · <a href="https://commons.wikimedia.org/wiki/File:Counter-Strike_2_logo.svg" target="_blank" rel="noopener">CS2</a> · <a href="https://commons.wikimedia.org/wiki/File:Valorant_logo.svg" target="_blank" rel="noopener">VALORANT</a> · <a href="https://commons.wikimedia.org/wiki/File:Roblox_Logo_2022.svg" target="_blank" rel="noopener">Roblox</a>.', 'Официалните лога са показани само за разпознаване, не като дизайни на VYREXEL.');
+  } else if (category === 'stream') {
+    setBilingualHtml(disclaimer, 'Game artwork references: <a href="https://www.fortnite.com/?category=Screenshots&amp;lang=en-US" target="_blank" rel="noopener">Fortnite / Epic</a> · <a href="https://store.steampowered.com/app/730/CounterStrike_2/" target="_blank" rel="noopener">CS2 / Steam</a> · <a href="https://playvalorant.com/en-us/media/" target="_blank" rel="noopener">VALORANT / Riot media</a> · <a href="https://create.roblox.com/docs/avatar" target="_blank" rel="noopener">Roblox avatar reference</a>. Layouts are sample concepts, not commissioned client work.', 'Изображенията от игрите са визуални референции. Оформленията са примерни концепции, не са поръчка от клиент.');
+  } else {
+    setBilingualText(disclaimer,
+      category === 'video' ? 'Clips show Viktor’s own Fortnite gameplay. Video editing samples only; no payment or order is made through this page.' : 'Original unofficial concepts for the portfolio. These are sample designs, not commissioned client work.',
+      category === 'video' ? 'Клиповете показват собствената игра на Viktor във Fortnite. Това са само примери за видео монтаж; през тази страница не се плаща и не се прави поръчка.' : 'Оригинални неофициални концепции за портфолиото. Това са примерни дизайни, не са поръчки от клиенти.');
+  }
+  gallery.hidden = false;
+  gallery.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+document.querySelectorAll('[data-gallery]').forEach((button) => {
+  button.addEventListener('click', () => showGallery(button.dataset.gallery));
+});
+const serviceSelect = document.querySelector('[name="service"]');
+const customTypeLabel = document.querySelector('.custom-choice');
+const customTypeSelect = document.querySelector('[name="customType"]');
+const customImageLabel = document.querySelector('.custom-image-choice');
+const customImageInput = document.querySelector('[name="referenceImages"]');
+const imagePreviewList = document.querySelector('.file-preview-list');
+const aiDemoNote = document.querySelector('.ai-demo-note');
+let imagePreviewUrls = [];
+function updateCustomChoice() {
+  const isCustom = serviceSelect.value === 'Create Your Own';
+  const isCustomOrAi = isCustom || serviceSelect.value === 'AI NEXT LEVEL';
+  customTypeLabel.hidden = !isCustomOrAi;
+  customTypeSelect.disabled = !isCustomOrAi;
+  customTypeSelect.required = isCustomOrAi;
+  customImageLabel.hidden = !isCustomOrAi;
+  customImageInput.disabled = !isCustomOrAi;
+  aiDemoNote.hidden = serviceSelect.value !== 'AI NEXT LEVEL';
+  if (!isCustomOrAi) {
+    customTypeSelect.value = '';
+    customImageInput.value = '';
+    imagePreviewUrls.forEach((url) => URL.revokeObjectURL(url));
+    imagePreviewUrls = [];
+    imagePreviewList.replaceChildren();
+  }
+}
+serviceSelect.addEventListener('change', updateCustomChoice);
+customImageInput.addEventListener('change', () => {
+  imagePreviewUrls.forEach((url) => URL.revokeObjectURL(url));
+  imagePreviewUrls = [];
+  imagePreviewList.replaceChildren();
+  Array.from(customImageInput.files || []).forEach((file) => {
+    const item = document.createElement('span');
+    item.className = 'file-preview-item';
+    if (file.type.startsWith('image/')) {
+      const image = document.createElement('img');
+      image.src = URL.createObjectURL(file);
+      image.alt = `Preview of ${file.name}`;
+      imagePreviewUrls.push(image.src);
+      item.append(image);
+    }
+    const filename = document.createElement('span');
+    filename.textContent = file.name;
+    item.append(filename);
+    imagePreviewList.append(item);
+  });
+});
+document.querySelector('[data-create-own]').addEventListener('click', () => {
+  serviceSelect.value = 'Create Your Own';
+  updateCustomChoice();
+  document.querySelector('#contact').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  customTypeSelect.focus({ preventScroll: true });
+});
+document.querySelector('[data-ai-next-level]').addEventListener('click', () => {
+  document.querySelector('#ai-generator').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  document.querySelector('#ai-image-prompt').focus({ preventScroll: true });
+});
+document.querySelector('.gallery-close').addEventListener('click', () => {
+  gallery.hidden = true;
+});
+
+const aiImageForm = document.querySelector('#ai-image-form');
+const aiGenerateButton = document.querySelector('#ai-generate-button');
+const aiGeneratorStatus = document.querySelector('#ai-generator-status');
+const aiGeneratedImage = document.querySelector('#ai-generated-image');
+const aiDownloadImage = document.querySelector('#ai-download-image');
+const aiImageResult = document.querySelector('#ai-image-result');
+aiImageForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const prompt = String(aiImageForm.elements.prompt.value || '').trim();
+  const format = aiImageForm.elements.format.value;
+  if (prompt.length < 8) {
+    setBilingualText(aiGeneratorStatus, 'Add a few more details so the generator knows what to make.', 'Добави още няколко подробности, за да разбере генераторът какво да създаде.');
+    return;
+  }
+  aiGenerateButton.disabled = true;
+  aiImageResult.hidden = true;
+  setBilingualText(aiGeneratorStatus, 'Creating your image… this can take a little while.', 'Създавам изображението… може да отнеме малко време.');
+  try {
+    const response = await fetch('/api/generate-image', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt, format })
+    });
+    const result = await response.json();
+    if (!response.ok) {
+      if (result.code === 'GENERATOR_NOT_CONFIGURED') throw new Error('SETUP_REQUIRED');
+      if (result.code === 'RATE_LIMITED') throw new Error('RATE_LIMITED');
+      if (result.code === 'PROVIDER_CREDITS') throw new Error('PROVIDER_CREDITS');
+      throw new Error('GENERATION_FAILED');
+    }
+    const imageUrl = `data:${result.mimeType};base64,${result.image}`;
+    aiGeneratedImage.src = imageUrl;
+    aiDownloadImage.href = imageUrl;
+    aiImageResult.hidden = false;
+    setBilingualText(aiGeneratorStatus, 'Your image is ready. It is shown in this browser and has not been saved to the site.', 'Изображението е готово. Показва се в този браузър и не е запазено в сайта.');
+  } catch (error) {
+    const messages = {
+      SETUP_REQUIRED: ['The secure image service is not configured yet. A parent or guardian needs to set up the server key.', 'Защитената услуга за изображения още не е настроена. Родител или настойник трябва да добави ключа на сървъра.'],
+      PAID_GENERATION_OFF: ['No paid image requests are enabled. Nothing was sent and no charge was made.', 'Платеното генериране на изображения е изключено. Нищо не е изпратено и не е начислена такса.'],
+      RATE_LIMITED: ['Please wait a few minutes before generating another image.', 'Изчакай няколко минути, преди да генерираш следващо изображение.'],
+      PROVIDER_CREDITS: ['The image service needs account or credit setup. Ask the account owner to check it.', 'Услугата за изображения изисква настройка на акаунта или кредитите. Помоли собственика на акаунта да провери.'],
+      SERVER_OFFLINE: ['The image server is not running. No image request was sent and no charge was made.', 'Сървърът за изображения не работи. Не е изпратена заявка и не е начислена такса.'],
+      GENERATION_FAILED: ['The image could not be generated right now. No image was charged unless the provider confirms generation.', 'Изображението не можа да се генерира в момента. Няма такса, освен ако доставчикът не потвърди генерирането.']
+    };
+    const message = error instanceof TypeError ? messages.SERVER_OFFLINE : (messages[error.message] || messages.GENERATION_FAILED);
+    setBilingualText(aiGeneratorStatus, message[0], message[1]);
+  } finally {
+    aiGenerateButton.disabled = false;
+  }
+});
+
+const contactMethodSelect = document.querySelector('#contact-method');
+const contactHandleInput = document.querySelector('#contact-handle');
+const contactHandleTitle = document.querySelector('#contact-handle-title');
+const contactHandleBg = document.querySelector('#contact-handle-bg');
+const inquiryRecipient = '';
+const contactOptions = {
+  '': { title: 'Contact detail (optional)', titleBg: 'Данни за контакт (по избор)', placeholder: 'Choose a contact method above', type: 'text', autocomplete: 'off' },
+  discord: { title: 'Discord username', titleBg: 'Потребителско име в Discord', placeholder: 'Your Discord username', type: 'text', autocomplete: 'off' },
+  instagram: { title: 'Instagram username', titleBg: 'Потребителско име в Instagram', placeholder: '@username', type: 'text', autocomplete: 'off' },
+  email: { title: 'Email address', titleBg: 'Имейл адрес', placeholder: 'you@example.com', type: 'email', autocomplete: 'email' }
+};
+function updateContactField(clearValue = false) {
+  const choice = contactOptions[contactMethodSelect.value] || contactOptions[''];
+  contactHandleTitle.textContent = choice.title;
+  contactHandleBg.textContent = `(${choice.titleBg})`;
+  contactHandleInput.placeholder = choice.placeholder;
+  contactHandleInput.type = choice.type;
+  contactHandleInput.autocomplete = choice.autocomplete;
+  contactHandleInput.required = Boolean(contactMethodSelect.value);
+  if (clearValue) contactHandleInput.value = '';
+}
+contactMethodSelect.addEventListener('change', () => updateContactField(true));
+updateContactField();
+
+document.querySelector('#inquiry-form').addEventListener('submit', (event) => {
+  event.preventDefault();
+  document.querySelector('#form-result').textContent = 'Inquiries are not open yet. (Засега не приемаме заявки.)';
+  return;
+  const form = event.currentTarget;
+  const data = new FormData(form);
+  const result = document.querySelector('#form-result');
+  const service = String(data.get('service') || '').trim();
+  const customType = String(data.get('customType') || '').trim();
+  const contactMethod = String(data.get('contactMethod') || '').trim();
+  const contact = String(data.get('contact') || '').trim();
+  const referenceImageCount = ['Create Your Own', 'AI NEXT LEVEL'].includes(service) ? (customImageInput.files?.length || 0) : 0;
+  const message = String(data.get('message') || '').trim();
+  const missing = [];
+  if (!service) missing.push('Choose a service');
+  if (['Create Your Own', 'AI NEXT LEVEL'].includes(service) && !customType) missing.push('Choose one design type');
+  if (!message) missing.push('Describe your idea');
+  if (contactMethod && !contact) missing.push('Enter contact detail');
+  if (contact && !contactMethod) missing.push('Choose a contact method');
+  if (contactMethod === 'email' && contact && !contactHandleInput.checkValidity()) missing.push('Enter a valid email address');
+  if (missing.length) {
+    const missingTranslations = {'Choose a service':'Избери услуга','Choose one design type':'Избери един вид дизайн','Describe your idea':'Опиши идеята си','Enter contact detail':'Въведи данните си за контакт','Choose a contact method':'Избери начин за връзка','Enter a valid email address':'Въведи валиден имейл адрес'};
+    const missingBg = missing.map((item) => missingTranslations[item] || item).join(' и ');
+    setBilingualText(result, `Please complete these required fields: ${missing.join(' and ')}.`, `Моля, попълни задължителните полета: ${missingBg}.`);
+    result.classList.add('is-error');
+    const missingSelectors = {'Choose a service':'[name="service"]','Choose one design type':'[name="customType"]','Describe your idea':'[name="message"]','Enter contact detail':'[name="contact"]','Choose a contact method':'[name="contactMethod"]','Enter a valid email address':'[name="contact"]'};
+    form.querySelector(missingSelectors[missing[0]] || '[name="service"]').focus();
+    result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    return;
+  }
+  const name = String(data.get('name') || '').trim();
+  result.classList.remove('is-error');
+  const servicePrices = {'Gaming logo':'from €4.99','YouTube thumbnail':'from €4.99','Twitch / Discord graphics':'from €7.99','Video editing':'from €9.99','Something else':'quote after review'};
+  const selectedService = service === 'Create Your Own' ? `Create Your Own (€9.99) — ${customType}` : `${service}${servicePrices[service] ? ` (${servicePrices[service]})` : ''}`;
+  const serviceBg = ({'Gaming logo':'Лого за игра от €4,99','YouTube thumbnail':'Миниатюра за YouTube от €4,99','Twitch / Discord graphics':'Графики за Twitch / Discord от €7,99','Video editing':'Видео монтаж от €9,99','Something else':'Цена след преглед'})[service] || (service === 'Create Your Own' ? `Създай сам (€9,99) — ${({'Gaming logo':'Лого за игра','YouTube thumbnail':'Миниатюра за YouTube','Stream & Server Art':'Стрийм арт и графики за сървър','Video editing':'Видео монтаж'})[customType] || customType}` : service);
+  const imageNote = referenceImageCount ? ` · ${referenceImageCount} local reference image${referenceImageCount === 1 ? '' : 's'} selected` : '';
+  const imageNoteBg = referenceImageCount ? ` · избрани локално изображения за пример: ${referenceImageCount}` : '';
+  const contactMethodLabels = { discord: 'Discord', instagram: 'Instagram', email: 'Email' };
+  const contactMethodLabelsBg = { discord: 'Discord', instagram: 'Instagram', email: 'имейл' };
+  const contactPreview = contact ? ` · ${contactMethodLabels[contactMethod]}: ${contact}` : '';
+  const contactPreviewBg = contact ? ` · ${contactMethodLabelsBg[contactMethod]}: ${contact}` : '';
+  const englishPreview = `INQUIRY READY — ${selectedService}${name ? ` · ${name}` : ''}${contactPreview}${imageNote} — ${message} Gmail compose should open; sign in if asked, then press Send.`;
+  const bulgarianPreview = `ЗАЯВКАТА Е ГОТОВА — ${serviceBg}${name ? ` · ${name}` : ''}${contactPreviewBg}${imageNoteBg} — ${message} Трябва да се отвори ново писмо в Gmail; влез в акаунта, ако поиска, и натисни „Изпрати“.`;
+  setBilingualText(result, englishPreview, bulgarianPreview);
+  const emailBody = [
+    'VYREXEL GAMING — project inquiry',
+    `Service: ${selectedService}`,
+    `Name: ${name || 'Not provided'}`,
+    `Preferred contact: ${contact ? `${contactMethodLabels[contactMethod]} — ${contact}` : 'Not provided'}`,
+    `Reference images selected locally (not attached): ${referenceImageCount}`,
+    '',
+    'Project details:',
+    message
+  ].join('\n');
+  const emailSubject = `VYREXEL GAMING inquiry — ${service}`;
+  const gmailComposeUrl = new URL('https://mail.google.com/mail/u/0/');
+  gmailComposeUrl.searchParams.set('view', 'cm');
+  gmailComposeUrl.searchParams.set('fs', '1');
+  gmailComposeUrl.searchParams.set('to', inquiryRecipient);
+  gmailComposeUrl.searchParams.set('su', emailSubject);
+  gmailComposeUrl.searchParams.set('body', emailBody);
+  window.location.href = gmailComposeUrl.toString();
+  result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+});
+
+document.querySelector('#inquiry-form').addEventListener('input', () => {
+  document.querySelector('#form-result').textContent = '';
+  document.querySelector('#form-result').classList.remove('is-error');
+});
+
+

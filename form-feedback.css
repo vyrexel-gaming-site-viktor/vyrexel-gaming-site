@@ -1,0 +1,1 @@
+.form-result:not(:empty){padding:12px;margin-top:12px;border:1px solid #6f46a1;background:#171020;color:#e3c9ff;font-size:12px;line-height:1.6}.form-result.is-error{border-color:#9c4a69;background:#211017;color:#ffc1cf}.inquiry-form select:invalid{border-color:#62465f}

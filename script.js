@@ -518,17 +518,16 @@ inquiryForm.addEventListener('submit', async (event) => {
   const referenceImageCount = isCustomRequest ? (customImageInput.files?.length || 0) : 0;
   const servicePrices = {'Gaming logo':'from €2.50','YouTube thumbnail':'from €2.50','Twitch / Discord graphics':'from €4.00','Video editing':'from €5.00','Something else':'quote after review'};
   const serviceLabel = isCustomRequest ? service + ' — ' + customType : service + (servicePrices[service] ? ' (' + servicePrices[service] + ')' : '');
-  const payload = {
-    _subject: 'VYREXEL GAMING project request — ' + service,
-    _replyto: contactMethod === 'email' ? contact : '',
-    name: name || 'Not provided',
-    service: serviceLabel,
-    voucher: voucherCode || 'None',
-    contact_method: contactMethod || 'Not provided',
-    contact_detail: contact || 'Not provided',
-    project_details: message,
-    reference_images: referenceImageCount ? referenceImageCount + ' selected locally; files are not uploaded.' : 'None'
-  };
+  const payload = new FormData();
+  payload.append('_subject', 'VYREXEL GAMING project request — ' + service);
+  payload.append('_replyto', contactMethod === 'email' ? contact : '');
+  payload.append('name', name || 'Not provided');
+  payload.append('service', serviceLabel);
+  payload.append('voucher', voucherCode || 'None');
+  payload.append('contact_method', contactMethod || 'Not provided');
+  payload.append('contact_detail', contact || 'Not provided');
+  payload.append('project_details', message);
+  payload.append('reference_images', referenceImageCount ? referenceImageCount + ' selected locally; files are not uploaded.' : 'None');
   submitButton.disabled = true;
   result.classList.remove('is-error');
   setBilingualText(result, 'Sending your request…', 'Заявката се изпраща…');
@@ -536,8 +535,8 @@ inquiryForm.addEventListener('submit', async (event) => {
   try {
     const response = await fetch('https://formsubmit.co/ajax/' + encodeURIComponent(inquiryRecipient), {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify(payload)
+      headers: { 'Accept': 'application/json' },
+      body: payload
     });
     const responseData = await response.json().catch(() => ({}));
     const providerMessage = String(responseData.message || '');

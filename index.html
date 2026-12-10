@@ -99,13 +99,27 @@
         </div>
         <p class="bonus-message" id="bonus-message" role="status" aria-live="polite">One reward per browser. Your code stays on this device.<span class="bg-translation">(Една награда за този браузър. Кодът се пази на това устройство.)</span></p>
         <div class="voucher-win" id="voucher-win" hidden aria-live="polite">
-          <div class="voucher-win-label">BONUS UNLOCKED <span>/ 20% OFF</span><span class="bg-translation">(БОНУС ОТКЛЮЧЕН / 20% ОТСТЪПКА)</span></div>
+          <div class="voucher-win-label" id="voucher-win-label">BONUS UNLOCKED <span>/ 20% OFF</span><span class="bg-translation">(БОНУС ОТКЛЮЧЕН / 20% ОТСТЪПКА)</span></div>
+          <div class="voucher-expiry" id="voucher-expiry" aria-live="off"><span>TIME LEFT / ОСТАВАТ</span><strong id="voucher-countdown">24:00:00</strong></div>
           <div class="voucher-code-row"><code id="bonus-voucher-code"></code><button type="button" id="bonus-copy-code">COPY CODE <span class="bg-translation">(КОПИРАЙ)</span></button></div>
-          <p>Enter this code in the order form for a 20% discount preview. Checkout isn't connected yet.<span class="bg-translation">(Въведи кода във формуляра за заявка, за да видиш цена с 20% отстъпка. Плащането още не е свързано.)</span></p>
+          <p id="voucher-win-copy">Enter this code in the order form for a 20% discount preview. The voucher expires 24 hours after you win it.<span class="bg-translation">(Въведи кода във формуляра за преглед на цената. Ваучерът изтича 24 часа след спечелването му.)</span></p>
           <small id="voucher-copy-status" role="status" aria-live="polite"></small>
         </div>
       </div>
     </section>
+
+    <div class="voucher-celebration" id="voucher-celebration" hidden>
+      <div class="voucher-celebration-backdrop" data-voucher-dismiss aria-hidden="true"></div>
+      <section class="voucher-celebration-card" role="dialog" aria-modal="true" aria-labelledby="voucher-celebration-title" aria-describedby="voucher-celebration-copy">
+        <button class="voucher-celebration-close" id="voucher-celebration-close" type="button" aria-label="Close">×</button>
+        <div class="voucher-celebration-kicker">DROP UNLOCKED <span>/ 20% OFF</span><span class="bg-translation">(НАГРАДАТА Е ОТКЛЮЧЕНА / 20% ОТСТЪПКА)</span></div>
+        <h2 id="voucher-celebration-title">CONGRATULATIONS!<span>YOU WON.</span></h2>
+        <p id="voucher-celebration-copy">You cleared all 7 rounds and earned a one-time 20% voucher.<span class="bg-translation">(Браво! Мина 7-те рунда и спечели еднократен ваучер с 20% отстъпка.)</span></p>
+        <div class="voucher-celebration-timer" aria-live="off"><span>EXPIRES IN / ИЗТИЧА СЛЕД</span><strong id="voucher-countdown-popup">24:00:00</strong></div>
+        <p class="voucher-celebration-note">Your reward expires 24 hours after winning.<span class="bg-translation">(Наградата изтича 24 часа след спечелването.)</span></p>
+        <button class="button primary voucher-celebration-action" id="voucher-celebration-action" type="button">LET’S GO <span aria-hidden="true">↗</span><span class="bg-translation">(ДАВАЙ)</span></button>
+      </section>
+    </div>
 
     <section class="about wrap" id="about"><div class="about-stamp">YOUR<br>GAME.<br><span>YOUR</span><br>RULES.</div><div class="about-copy"><div class="eyebrow">SMALL STUDIO. BIG ENERGY. <span class="violet">/ 03</span></div><h2>WE GET THE<br><span class="muted">CULTURE.</span></h2><p>VYREXEL GAMING is a creative studio built around the people who make gaming worth watching.<span class="bg-translation">(VYREXEL GAMING е творческо студио, посветено на хората, които правят игрите интересни за гледане.)</span> We combine sharp design with creator-first thinking, so every asset feels unmistakably yours.<span class="bg-translation">(Съчетаваме изчистен дизайн с мислене, поставящо създателите на съдържание на първо място, така че всеки елемент да изглежда разпознаваемо твой.)</span></p><a class="text-link" href="#contact">Tell us what you’re building <span>↗</span></a></div></section>
 
@@ -114,8 +128,8 @@
     </div></section>
   </main>
   <footer class="footer wrap"><a class="brand" href="#home"><span class="brand-mark">V</span><span>VYREXEL<span class="brand-light"> GAMING</span></span></a><span>CREATED FOR THE NEXT LEVEL.</span><a href="#home">BACK TO TOP ↑</a><small>© 2025 VYREXEL GAMING · CREATIVE STUDIO</small></footer>
-  <script src="script.js?v=82d360a"></script>
-  <script src="promotions.js?v=82d360a"></script>
+  <script src="script.js?v=voucher-24h"></script>
+  <script src="promotions.js?v=voucher-24h"></script>
 </body>
 </html>
 

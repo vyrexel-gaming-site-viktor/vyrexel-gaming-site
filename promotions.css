@@ -61,3 +61,6 @@
 @keyframes jackpot-spark-burst{0%{opacity:0;transform:rotate(var(--angle)) translateY(0) scale(.25)}24%{opacity:1}100%{opacity:0;transform:rotate(var(--angle)) translateY(-96px) scale(1)}}
 @media(max-width:520px){.voucher-celebration-card{padding:24px 18px 22px}.jackpot-reveal{height:150px}.jackpot-radiance{width:148px;height:148px}.voucher-celebration-timer{gap:7px;padding:8px 9px;font-size:9px}.voucher-celebration-timer strong{font-size:13px}}
 @media(prefers-reduced-motion:reduce){.voucher-celebration-card,.voucher-celebration-card::before,.voucher-celebration-card::after,.jackpot-radiance,.jackpot-radiance::before,.jackpot-radiance::after,.jackpot-token,.jackpot-spark{animation:none!important}}
+
+body.voucher-modal-open{overflow:hidden}
+@media(max-width:620px){.voucher-celebration-card{padding:20px 16px 18px}.jackpot-reveal{height:128px}.jackpot-radiance{width:128px;height:128px}.jackpot-token{width:min(42vw,126px)}#voucher-celebration-title{font-size:clamp(34px,8vw,48px);margin:9px 0 6px}#voucher-celebration-copy{font-size:12px;margin-bottom:12px}.voucher-celebration-note{font-size:10px;margin-bottom:12px}.voucher-celebration-timer{margin-bottom:10px}}

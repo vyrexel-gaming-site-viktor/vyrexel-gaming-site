@@ -552,4 +552,110 @@ document.querySelector('#inquiry-form').addEventListener('input', () => {
   document.querySelector('#form-result').classList.remove('is-error');
 });
 
+const bonusUnlock = document.querySelector('#bonus-unlock');
+if (bonusUnlock) {
+  const bonusArena = document.querySelector('#bonus-arena');
+  const bonusTarget = document.querySelector('#bonus-target');
+  const bonusEmblem = document.querySelector('#bonus-emblem');
+  const bonusInstructions = document.querySelector('#bonus-instructions');
+  const bonusState = document.querySelector('#bonus-state');
+  const bonusRound = document.querySelector('#bonus-round');
+  const bonusBest = document.querySelector('#bonus-best');
+  const bonusAverage = document.querySelector('#bonus-average');
+  const bonusMessage = document.querySelector('#bonus-message');
+  const bonusButtonLabel = document.querySelector('#bonus-button-label');
+  let bonusMode = 'sealed';
+  let bonusRoundNumber = 0;
+  let bonusResults = [];
+  let bonusSignalAt = 0;
+  let bonusTimer = 0;
+
+  function setBonusMessage(english, bulgarian) {
+    setBilingualText(bonusMessage, english, bulgarian);
+  }
+
+  function queueBonusRound() {
+    bonusMode = 'waiting';
+    bonusArena.dataset.state = 'waiting';
+    bonusState.textContent = 'WAIT';
+    bonusRound.textContent = `${bonusRoundNumber + 1} / 3`;
+    bonusInstructions.textContent = `WAIT FOR THE SIGNAL · ROUND ${bonusRoundNumber + 1}`;
+    bonusTarget.hidden = true;
+    bonusTimer = window.setTimeout(() => {
+      if (bonusMode !== 'waiting') return;
+      bonusMode = 'signal';
+      bonusArena.dataset.state = 'signal';
+      bonusState.textContent = 'NOW!';
+      bonusInstructions.textContent = 'TAP THE SIGNAL!';
+      bonusTarget.style.left = `${14 + Math.random() * 72}%`;
+      bonusTarget.style.top = `${18 + Math.random() * 64}%`;
+      bonusTarget.hidden = false;
+      bonusSignalAt = performance.now();
+    }, 850 + Math.random() * 1750);
+  }
+
+  function startBonusRun() {
+    window.clearTimeout(bonusTimer);
+    bonusMode = 'opening';
+    bonusRoundNumber = 0;
+    bonusResults = [];
+    bonusEmblem.hidden = true;
+    bonusUnlock.setAttribute('aria-label', 'Restart the bonus challenge');
+    bonusButtonLabel.textContent = 'RESTART RUN';
+    bonusBest.textContent = '—';
+    bonusAverage.textContent = '—';
+    bonusRound.textContent = '0 / 3';
+    bonusInstructions.textContent = 'WAIT FOR THE SIGNAL';
+    setBonusMessage('Wait for the signal, then hit it. Three rounds.', 'Изчакай сигнала и го натисни. Три рунда.');
+    queueBonusRound();
+  }
+
+  function finishBonusRun() {
+    bonusMode = 'done';
+    bonusArena.dataset.state = 'done';
+    bonusState.textContent = 'RUN COMPLETE';
+    bonusInstructions.textContent = 'SIGNAL CAPTURED';
+    const best = Math.min(...bonusResults);
+    const average = Math.round(bonusResults.reduce((sum, value) => sum + value, 0) / bonusResults.length);
+    bonusBest.textContent = `${best} ms`;
+    bonusAverage.textContent = `${average} ms`;
+    bonusButtonLabel.textContent = 'RUN IT BACK';
+    bonusUnlock.setAttribute('aria-label', 'Play the bonus challenge again');
+    setBonusMessage(`Run complete. Your average was ${average} ms. Try to beat it.`, `Готово! Средното ти време е ${average} ms. Опитай да го подобриш.`);
+  }
+
+  bonusUnlock.addEventListener('click', startBonusRun);
+  bonusTarget.addEventListener('click', (event) => {
+    event.stopPropagation();
+    if (bonusMode !== 'signal') return;
+    const reaction = Math.round(performance.now() - bonusSignalAt);
+    bonusResults.push(reaction);
+    bonusRoundNumber += 1;
+    bonusMode = 'hit';
+    bonusArena.dataset.state = 'hit';
+    bonusTarget.hidden = true;
+    bonusRound.textContent = `${bonusRoundNumber} / 3`;
+    bonusBest.textContent = `${Math.min(...bonusResults)} ms`;
+    bonusAverage.textContent = `${Math.round(bonusResults.reduce((sum, value) => sum + value, 0) / bonusResults.length)} ms`;
+    bonusInstructions.textContent = `${reaction} MS · NICE HIT`;
+    if (bonusRoundNumber >= 3) finishBonusRun();
+    else {
+      bonusState.textContent = 'HIT!';
+      setBonusMessage(`${reaction} ms. Get ready for the next one.`, `${reaction} ms. Приготви се за следващия сигнал.`);
+      bonusTimer = window.setTimeout(queueBonusRound, 700);
+    }
+  });
+
+  bonusArena.addEventListener('click', (event) => {
+    if (bonusMode !== 'waiting' || event.target.closest('#bonus-target')) return;
+    window.clearTimeout(bonusTimer);
+    bonusMode = 'false-start';
+    bonusArena.dataset.state = 'false-start';
+    bonusState.textContent = 'EARLY';
+    bonusInstructions.textContent = 'TOO SOON · RESETTING';
+    setBonusMessage('Too soon! Wait for the signal and try again.', 'Твърде рано! Изчакай сигнала и опитай пак.');
+    bonusTimer = window.setTimeout(queueBonusRound, 850);
+  });
+}
+
 

@@ -565,6 +565,7 @@ if (bonusUnlock) {
   const bonusMessage = document.querySelector('#bonus-message');
   const bonusButtonLabel = document.querySelector('#bonus-button-label');
   let bonusMode = 'sealed';
+  const bonusRoundsTotal = 7;
   let bonusRoundNumber = 0;
   let bonusResults = [];
   let bonusSignalAt = 0;
@@ -578,7 +579,7 @@ if (bonusUnlock) {
     bonusMode = 'waiting';
     bonusArena.dataset.state = 'waiting';
     bonusState.textContent = 'WAIT';
-    bonusRound.textContent = `${bonusRoundNumber + 1} / 3`;
+    bonusRound.textContent = `${bonusRoundNumber + 1} / ${bonusRoundsTotal}`;
     bonusInstructions.textContent = `WAIT FOR THE SIGNAL · ROUND ${bonusRoundNumber + 1}`;
     bonusTarget.hidden = true;
     bonusTimer = window.setTimeout(() => {
@@ -604,9 +605,9 @@ if (bonusUnlock) {
     bonusButtonLabel.textContent = 'RESTART RUN';
     bonusBest.textContent = '—';
     bonusAverage.textContent = '—';
-    bonusRound.textContent = '0 / 3';
+    bonusRound.textContent = `0 / ${bonusRoundsTotal}`;
     bonusInstructions.textContent = 'WAIT FOR THE SIGNAL';
-    setBonusMessage('Wait for the signal, then hit it. Three rounds.', 'Изчакай сигнала и го натисни. Три рунда.');
+    setBonusMessage('Wait for the signal, then hit it. Seven rounds.', 'Изчакай сигнала и го натисни. Седем рунда.');
     queueBonusRound();
   }
 
@@ -636,11 +637,11 @@ if (bonusUnlock) {
     bonusMode = 'hit';
     bonusArena.dataset.state = 'hit';
     bonusTarget.hidden = true;
-    bonusRound.textContent = `${bonusRoundNumber} / 3`;
+    bonusRound.textContent = `${bonusRoundNumber} / ${bonusRoundsTotal}`;
     bonusBest.textContent = `${Math.min(...bonusResults)} ms`;
     bonusAverage.textContent = `${Math.round(bonusResults.reduce((sum, value) => sum + value, 0) / bonusResults.length)} ms`;
     bonusInstructions.textContent = `${reaction} MS · NICE HIT`;
-    if (bonusRoundNumber >= 3) finishBonusRun();
+    if (bonusRoundNumber >= bonusRoundsTotal) finishBonusRun();
     else {
       bonusState.textContent = 'HIT!';
       setBonusMessage(`${reaction} ms. Get ready for the next one.`, `${reaction} ms. Приготви се за следващия сигнал.`);

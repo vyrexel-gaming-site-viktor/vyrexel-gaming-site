@@ -214,7 +214,7 @@ const galleryContent = {
     ]
   },
   video: {
-    title: 'GAMEPLAY EDIT SAMPLES', intro: 'Four muted highlights from Viktor’s Fortnite gameplay plus one real Minecraft reference clip from Xbox México. The Minecraft clip is unedited and clearly credited.', introBg: 'Четири клипа без звук от Fortnite на Viktor плюс истински референтен клип от Minecraft на Xbox México. Клипът за Minecraft не е монтиран и е с посочен източник.', label: 'VIDEO / GAMEPLAY HIGHLIGHTS',
+    title: 'GAMEPLAY EDIT SAMPLES', intro: 'These are raw gameplay clips, not finished edits, so the final videos will look different. The Minecraft clip is unedited reference footage by Xbox México; the Fortnite clips show Viktor’s gameplay.', introBg: 'Това са необработени игрови клипове, а не готови монтажи, затова финалните видеа ще изглеждат различно. Minecraft клипът е референтен и не е монтиран; клиповете от Fortnite показват геймплей на Viktor.', label: 'VIDEO / GAMEPLAY HIGHLIGHTS',
     items: [
       ['fortnite', 'FORTNITE', 'INFINITE ROYAL', 'FIRST 20 SECONDS', 'infinite-royal-first-20-seconds.mp4'],
       ['fortnite', 'FORTNITE', 'ELIMINATION HIGHLIGHT', '12-SECOND CUT', 'fortnite-highlight-12s.mp4'],
@@ -316,8 +316,8 @@ function showGallery(category) {
     setBilingualHtml(disclaimer, 'Game artwork references: <a href="https://www.fortnite.com/?category=Screenshots&amp;lang=en-US" target="_blank" rel="noopener">Fortnite / Epic</a> · <a href="https://store.steampowered.com/app/730/CounterStrike_2/" target="_blank" rel="noopener">CS2 / Steam</a> · <a href="https://playvalorant.com/en-us/media/" target="_blank" rel="noopener">VALORANT / Riot media</a> · <a href="https://create.roblox.com/docs/avatar" target="_blank" rel="noopener">Roblox avatar reference</a>. Layouts are sample concepts, not commissioned client work.', 'Изображенията от игрите са визуални референции. Оформленията са примерни концепции, не са поръчка от клиент.');
   } else {
     setBilingualText(disclaimer,
-      category === 'video' ? 'Clips show Viktor’s own Fortnite gameplay. Video editing samples only; no payment or order is made through this page.' : 'Original unofficial concepts for the portfolio. These are sample designs, not commissioned client work.',
-      category === 'video' ? 'Клиповете показват собствената игра на Viktor във Fortnite. Това са само примери за видео монтаж; през тази страница не се плаща и не се прави поръчка.' : 'Оригинални неофициални концепции за портфолиото. Това са примерни дизайни, не са поръчки от клиенти.');
+      category === 'video' ? 'These are raw gameplay clips, not finished edits; a finished edit will look different. No payment or order is made through this page.' : 'Original unofficial concepts for the portfolio. These are sample designs, not commissioned client work.',
+      category === 'video' ? 'Това са необработени игрови клипове, а не готов монтаж; готовият монтаж ще изглежда различно. През тази страница не се плаща и не се прави поръчка.' : 'Оригинални неофициални концепции за портфолиото. Това са примерни дизайни, не са поръчки от клиенти.');
   }
   const hasMinecraft = content.items.some((item) => item[0] === 'minecraft');
   gallery.classList.toggle('minecraft-gallery', hasMinecraft);

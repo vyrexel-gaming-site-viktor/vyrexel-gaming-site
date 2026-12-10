@@ -509,6 +509,7 @@ inquiryForm.addEventListener('submit', async (event) => {
     result.classList.add('is-error');
     const selectors = {'Choose a service':'[name="service"]','Choose one design type':'[name="customType"]','Describe your idea':'[name="message"]','Enter contact detail':'[name="contact"]','Choose a contact method':'#contact-method','Enter a valid email address':'[name="contact"]'};
     form.querySelector(selectors[missing[0]] || '[name="service"]').focus();
+    result.scrollIntoView({ behavior: 'smooth', block: 'center' });
     return;
   }
   if (String(data.get('_honey') || '').trim()) return;
@@ -517,24 +518,26 @@ inquiryForm.addEventListener('submit', async (event) => {
   const referenceImageCount = isCustomRequest ? (customImageInput.files?.length || 0) : 0;
   const servicePrices = {'Gaming logo':'from €2.50','YouTube thumbnail':'from €2.50','Twitch / Discord graphics':'from €4.00','Video editing':'from €5.00','Something else':'quote after review'};
   const serviceLabel = isCustomRequest ? service + ' — ' + customType : service + (servicePrices[service] ? ' (' + servicePrices[service] + ')' : '');
-  const payload = new FormData();
-  payload.append('_subject', 'VYREXEL GAMING project request — ' + service);
-  payload.append('_replyto', contactMethod === 'email' ? contact : '');
-  payload.append('name', name || 'Not provided');
-  payload.append('service', serviceLabel);
-  payload.append('voucher', voucherCode || 'None');
-  payload.append('contact_method', contactMethod || 'Not provided');
-  payload.append('contact_detail', contact || 'Not provided');
-  payload.append('project_details', message);
-  payload.append('reference_images', referenceImageCount ? referenceImageCount + ' selected locally; files are not uploaded.' : 'None');
+  const payload = {
+    _subject: 'VYREXEL GAMING project request — ' + service,
+    _replyto: contactMethod === 'email' ? contact : '',
+    name: name || 'Not provided',
+    service: serviceLabel,
+    voucher: voucherCode || 'None',
+    contact_method: contactMethod || 'Not provided',
+    contact_detail: contact || 'Not provided',
+    project_details: message,
+    reference_images: referenceImageCount ? referenceImageCount + ' selected locally; files are not uploaded.' : 'None'
+  };
   submitButton.disabled = true;
   result.classList.remove('is-error');
   setBilingualText(result, 'Sending your request…', 'Заявката се изпраща…');
+  result.scrollIntoView({ behavior: 'smooth', block: 'center' });
   try {
     const response = await fetch('https://formsubmit.co/ajax/' + encodeURIComponent(inquiryRecipient), {
       method: 'POST',
-      headers: { 'Accept': 'application/json' },
-      body: payload
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify(payload)
     });
     const responseData = await response.json().catch(() => ({}));
     const providerMessage = String(responseData.message || '');
@@ -552,6 +555,7 @@ inquiryForm.addEventListener('submit', async (event) => {
       setBilingualText(result, 'The request could not be sent right now. Please try again in a moment.', 'Заявката не се изпрати. Опитай отново след малко.');
     }
     result.classList.add('is-error');
+    result.scrollIntoView({ behavior: 'smooth', block: 'center' });
   } finally {
     submitButton.disabled = false;
   }

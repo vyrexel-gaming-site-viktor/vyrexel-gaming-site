@@ -1,0 +1,28 @@
+.service-price--discounted{display:flex;flex-wrap:wrap;align-items:baseline;gap:5px 9px;margin-top:12px}
+.service-price--discounted .price-prefix{color:#b39bcf!important;font-size:9px;letter-spacing:.08em}
+.service-price--discounted .price-original{color:#a89bb8!important;font-size:13px;font-weight:500;text-decoration-color:#c084fc;text-decoration-thickness:1.5px}
+.service-price--discounted .price-current{color:#f2df00!important;font-size:19px;font-weight:700}
+.service-price--discounted .price-discount-badge{display:inline-flex;flex-direction:column;gap:1px;padding:4px 7px;border:1px solid #a855f766;border-radius:4px;background:#a855f71a;color:#e9d5ff!important;font:700 9px "Space Grotesk",sans-serif;letter-spacing:.04em}
+.service-price--discounted .price-discount-badge .bg-translation{color:#c4a5fd!important;font-size:8px;font-weight:500;letter-spacing:0}
+.voucher-field{display:block!important;margin-top:5px}
+.voucher-input-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:8px}
+.voucher-input-row input{min-width:0;width:100%;margin:0}
+.voucher-input-row button,#bonus-copy-code{padding:10px 13px;border:1px solid #a855f7;border-radius:5px;background:#211431;color:#eadbff;font:700 10px "Space Grotesk",sans-serif;letter-spacing:.07em;cursor:pointer}
+.voucher-input-row button:hover,#bonus-copy-code:hover{background:#332047;color:#fff}
+.voucher-input-row button .bg-translation,#bonus-copy-code .bg-translation{display:block;color:#c4a5fd;font-size:8px;letter-spacing:0}
+.voucher-status{display:block!important;margin-top:8px;color:#c4a5fd!important;font-size:11px!important;font-weight:400!important;line-height:1.55}
+.voucher-status .bg-translation{display:block;margin-top:3px;color:#a89bb8!important;font-size:10px}
+.voucher-status.is-error{color:#ff9daf!important}
+.voucher-status.is-error .bg-translation{color:#ffbac7!important}
+.voucher-win[hidden]{display:none!important}
+.voucher-win{position:relative;z-index:1;margin-top:15px;padding:14px;border:1px solid #f2df0080;background:linear-gradient(125deg,#251b08,#171020 62%);box-shadow:0 10px 28px #0005}
+.voucher-win-label{margin-bottom:10px;color:#f2df00;font:700 9px "Space Grotesk",sans-serif;letter-spacing:.12em}
+.voucher-win-label span{color:#d8b4fe}
+.voucher-win-label .bg-translation{display:block;margin-top:3px;color:#c4a5fd!important;font-size:8px;letter-spacing:0}
+.voucher-code-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.voucher-code-row code{color:#fff7b2;font:700 18px "Space Grotesk",sans-serif;letter-spacing:.13em;text-shadow:0 0 16px #f2df0040}
+.voucher-code-row #bonus-copy-code{flex:0 0 auto;padding:8px 10px;border-color:#f2df0080;background:#241d09;color:#fff1a1}
+.voucher-win p{margin:10px 0 0;color:#e4d8ee;font-size:11px;line-height:1.55}
+.voucher-win p .bg-translation{display:block;margin-top:3px;color:#b9a8c9;font-size:10px}
+.voucher-win small{display:block;margin-top:8px;color:#c4a5fd;font-size:10px}
+@media(max-width:620px){.service-price--discounted{gap:4px 7px}.service-price--discounted .price-current{font-size:17px}.voucher-input-row{grid-template-columns:minmax(0,1fr) auto}.voucher-code-row code{font-size:15px}}

@@ -616,12 +616,14 @@ if (bonusUnlock) {
     bonusState.textContent = 'RUN COMPLETE';
     bonusInstructions.textContent = 'SIGNAL CAPTURED';
     const best = Math.min(...bonusResults);
-    const average = Math.round(bonusResults.reduce((sum, value) => sum + value, 0) / bonusResults.length);
+    const average = bonusResults.reduce((sum, value) => sum + value, 0) / bonusResults.length;
+    const displayedAverage = Math.round(average);
     bonusBest.textContent = `${best} ms`;
-    bonusAverage.textContent = `${average} ms`;
+    bonusAverage.textContent = `${displayedAverage} ms`;
     bonusButtonLabel.textContent = 'RUN IT BACK';
     bonusUnlock.setAttribute('aria-label', 'Play the bonus challenge again');
-    setBonusMessage(`Run complete. Your average was ${average} ms. Try to beat it.`, `Готово! Средното ти време е ${average} ms. Опитай да го подобриш.`);
+    setBonusMessage(`Run complete. Your average was ${displayedAverage} ms. Try to beat it.`, `Готово! Средното ти време е ${displayedAverage} ms. Опитай да го подобриш.`);
+    window.dispatchEvent(new CustomEvent('vyrexel:bonus-finished', { detail: { average } }));
   }
 
   bonusUnlock.addEventListener('click', startBonusRun);

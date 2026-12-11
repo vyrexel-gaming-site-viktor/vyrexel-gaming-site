@@ -209,7 +209,7 @@
     if (applyButton) applyButton.disabled = true;
     if (copyStatus) copyStatus.textContent = '';
     setBilingual(bonusMessage, 'JACKPOT CLAIMED / REWARD USED', 'ДЖАКПОТЪТ Е ВЗЕТ / НАГРАДАТА Е ИЗПОЛЗВАНА');
-    setVoucherStatus('The 60% voucher was used on a confirmed order. The discount and timer have been removed.', 'Ваучерът с 60% отстъпка е използван при потвърдена поръчка. Отстъпката и таймерът са премахнати.');
+    setVoucherStatus('Your 60% voucher was used with a successfully sent inquiry. The discount and timer have been removed in this browser.', 'Ваучерът с 60% отстъпка е използван при успешно изпратена заявка. Отстъпката и таймерът са премахнати в този браузър.');
   }
 
   function showExpiredVoucher(claim) {
@@ -420,7 +420,7 @@
     const claim = readClaim();
     if (!claim || !isVoucherActive(claim)) return;
     const submittedCode = String(event.detail?.voucherCode || '').trim().toUpperCase();
-    if (submittedCode && submittedCode !== claim.code) return;
+    if (!submittedCode || submittedCode !== claim.code) return;
     claim.redeemedAt = new Date().toISOString();
     saveClaim(claim);
     showRedeemedVoucher();
@@ -637,7 +637,7 @@
     if (applyButton) applyButton.disabled = true;
     if (copyStatus) copyStatus.textContent = '';
     setBilingual(bonusMessage, 'JACKPOT CLAIMED / REWARD USED', 'ДЖАКПОТЪТ Е ВЗЕТ / НАГРАДАТА Е ИЗПОЛЗВАНА');
-    setVoucherStatus('The 60% voucher was used on a confirmed order. The discount and timer have been removed.', 'Ваучерът с 60% отстъпка е използван при потвърдена поръчка. Отстъпката и таймерът са премахнати.');
+    setVoucherStatus('Your 60% voucher was used with a successfully sent inquiry. The discount and timer have been removed in this browser.', 'Ваучерът с 60% отстъпка е използван при успешно изпратена заявка. Отстъпката и таймерът са премахнати в този браузър.');
   }
 
   function showExpiredVoucher(claim) {
@@ -844,7 +844,7 @@
     const claim = readClaim();
     if (!claim || !isVoucherActive(claim)) return;
     const submittedCode = String(event.detail?.voucherCode || '').trim().toUpperCase();
-    if (submittedCode && submittedCode !== claim.code) return;
+    if (!submittedCode || submittedCode !== claim.code) return;
     claim.redeemedAt = new Date().toISOString();
     saveClaim(claim);
     showRedeemedVoucher();

@@ -332,7 +332,7 @@
     }
 
     const claim = { code: createVoucherCode(), claimedAt: new Date().toISOString() };
-    const saved = saveClaim(claim);
+    const saved = saveClaim(claim); if (!saved) { renderBasePrices(); setBilingual(bonusMessage, 'The reward cannot be saved in this browser, so it was not issued.', 'Наградата не може да се запази в този браузър, затова не е издадена.'); setVoucherStatus('This browser cannot save the one-time reward, so it cannot issue a voucher.', 'Този браузър не може да запази еднократната награда и не може да издаде ваучер.', true); return; }
     renderDiscountPrices();
     showVoucher(claim);
     const storageNote = saved ? 'The code is saved in this browser.' : 'Keep the code visible; this browser could not save it for later.';
@@ -760,7 +760,7 @@
     }
 
     const claim = { code: createVoucherCode(), claimedAt: new Date().toISOString() };
-    const saved = saveClaim(claim);
+    const saved = saveClaim(claim); if (!saved) { renderBasePrices(); setBilingual(bonusMessage, 'The reward cannot be saved in this browser, so it was not issued.', 'Наградата не може да се запази в този браузър, затова не е издадена.'); setVoucherStatus('This browser cannot save the one-time reward, so it cannot issue a voucher.', 'Този браузър не може да запази еднократната награда и не може да издаде ваучер.', true); return; }
     renderDiscountPrices();
     showVoucher(claim);
     const storageNote = saved ? 'The code is saved in this browser.' : 'Keep the code visible; this browser could not save it for later.';

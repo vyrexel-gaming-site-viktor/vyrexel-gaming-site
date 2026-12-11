@@ -1,5 +1,5 @@
 (() => {
-  const claimStorageKey = 'vyrexel-bonus-claim-v1';
+  const claimStorageKey = 'vyrexel-bonus-claim-v2';
   const voucherDurationMs = 24 * 60 * 60 * 1000;
   const servicePrices = {
     'Gaming logo': 2.50,
@@ -427,7 +427,7 @@
   });
 })();
 (() => {
-  const claimStorageKey = 'vyrexel-bonus-claim-v1';
+  const claimStorageKey = 'vyrexel-bonus-claim-v2';
   const voucherDurationMs = 24 * 60 * 60 * 1000;
   const servicePrices = {
     'Gaming logo': 2.50,

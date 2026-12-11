@@ -462,7 +462,7 @@ const contactMethodSelect = document.querySelector('#contact-method');
 const contactHandleInput = document.querySelector('#contact-handle');
 const contactHandleTitle = document.querySelector('#contact-handle-title');
 const contactHandleBg = document.querySelector('#contact-handle-bg');
-const inquiryRecipient = 'viktor.c123456789@gmail.com';
+const inquiryRecipient = 'vyrexelstudio@gmail.com';
 const contactOptions = {
   '': { title: 'Contact detail (optional)', titleBg: 'Данни за контакт (по избор)', placeholder: 'Choose a contact method above', type: 'text', autocomplete: 'off' },
   discord: { title: 'Discord username', titleBg: 'Потребителско име в Discord', placeholder: 'Your Discord username', type: 'text', autocomplete: 'off' },
@@ -542,6 +542,9 @@ inquiryForm.addEventListener('submit', async (event) => {
     const providerMessage = String(responseData.message || '');
     if (/activation|verify/i.test(providerMessage)) throw new Error('EMAIL_ACTIVATION_REQUIRED');
     if (!response.ok || String(responseData.success).toLowerCase() !== 'true') throw new Error('EMAIL_SEND_FAILED');
+    window.dispatchEvent(new CustomEvent('vyrexel:order-completed', {
+      detail: { success: true, voucherCode }
+    }));
     form.reset();
     updateContactField(true);
     updateCustomChoice();
@@ -549,7 +552,7 @@ inquiryForm.addEventListener('submit', async (event) => {
     result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   } catch (error) {
     if (error && error.message === 'EMAIL_ACTIVATION_REQUIRED') {
-      setBilingualText(result, 'Check the inbox for viktor.c123456789@gmail.com and confirm the one-time FormSubmit activation email before accepting requests.', 'Провери входящата поща на viktor.c123456789@gmail.com и потвърди еднократното писмо за активиране от FormSubmit.');
+      setBilingualText(result, 'Check the inbox for vyrexelstudio@gmail.com and confirm the one-time FormSubmit activation email before accepting requests.', 'Провери входящата поща на vyrexelstudio@gmail.com и потвърди еднократното писмо за активиране от FormSubmit.');
     } else {
       setBilingualText(result, 'The request could not be sent right now. Please try again in a moment.', 'Заявката не се изпрати. Опитай отново след малко.');
     }

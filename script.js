@@ -483,6 +483,107 @@ contactMethodSelect.addEventListener('change', () => updateContactField(true));
 updateContactField();
 
 const inquiryForm = document.querySelector('#inquiry-form');
+
+const preparePaymentButton = document.querySelector('#prepare-payment');
+const paymentPanel = document.querySelector('#paypal-payment-step');
+const paymentCheckbox = document.querySelector('#payment-sent');
+const paymentSubmitButton = inquiryForm.querySelector('button[type="submit"]');
+const quoteNote = document.querySelector('#paypal-quote-note');
+const paymentEmail = 'viktor.conkov011@gmail.com';
+const paypalPrices = { 'Gaming logo': 2.50, 'YouTube thumbnail': 2.50, 'Twitch / Discord graphics': 4.00, 'Video editing': 5.00, 'Create Your Own': 9.99 };
+let preparedPayment = null;
+function euro(amount) { return new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR' }).format(amount); }
+function currentPrice() {
+  const service = inquiryForm.elements.service.value;
+  const base = paypalPrices[service];
+  if (!Number.isFinite(base)) return null;
+  const entered = String(inquiryForm.elements.voucher.value || '').trim().toUpperCase();
+  if (!entered) return { base, due: base, voucher: '' };
+  try {
+    const claim = JSON.parse(localStorage.getItem('vyrexel-bonus-claim-v2') || 'null');
+    const active = ['Gaming logo', 'YouTube thumbnail', 'Twitch / Discord graphics', 'Video editing'].includes(service) && claim && /^VXR60-[A-F0-9]{8}$/.test(claim.code) &&
+      claim.code === entered && !claim.redeemedAt &&
+      Number.isFinite(Date.parse(claim.claimedAt)) &&
+      Date.now() - Date.parse(claim.claimedAt) < 24 * 60 * 60 * 1000;
+    if (active) return { base, due: Math.round(base * 0.4 * 100) / 100, voucher: entered };
+  } catch (error) {}
+  return { base, due: base, voucher: '' };
+}
+function hidePaymentStep() {
+  preparedPayment = null;
+  paymentPanel.hidden = true;
+  quoteNote.hidden = true;
+  paymentCheckbox.checked = false;
+  paymentSubmitButton.disabled = true;
+}
+preparePaymentButton.addEventListener('click', () => {
+  const service = inquiryForm.elements.service.value;
+  const customType = inquiryForm.elements.customType.value;
+  const message = String(inquiryForm.elements.message.value || '').trim();
+  const contactMethod = inquiryForm.elements.contactMethod.value;
+  const contact = String(inquiryForm.elements.contact.value || '').trim();
+  const errors = [];
+  if (!service) errors.push('Choose a service / Избери услуга');
+  if (['Create Your Own', 'AI NEXT LEVEL'].includes(service) && !customType) errors.push('Choose a design type / Избери вид дизайн');
+  if (!message) errors.push('Describe your idea / Опиши идеята');
+  if (contactMethod && !contact) errors.push('Enter your contact details / Въведи данни за контакт');
+  if (contact && !contactMethod) errors.push('Choose a contact method / Избери начин за връзка');
+  if (contactMethod === 'email' && contact && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)) errors.push('Enter a valid email / Въведи валиден имейл');
+  const result = document.querySelector('#form-result');
+  if (errors.length) {
+    setBilingualText(result, 'Please complete the order details first: ' + errors.map(x => x.split(' / ')[0]).join(', ') + '.', 'Първо попълни данните за поръчката: ' + errors.map(x => x.split(' / ')[1]).join(', ') + '.');
+    result.classList.add('is-error');
+    result.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+  if (service === 'Something else' || service === 'AI NEXT LEVEL') {
+    hidePaymentStep();
+    quoteNote.hidden = false;
+    return;
+  }
+  const pricing = currentPrice();
+  const voucherEntered = String(inquiryForm.elements.voucher.value || '').trim();
+  if (voucherEntered && !pricing.voucher) {
+    setBilingualText(result, 'That voucher is expired or invalid. Clear it or apply a valid code before continuing.', 'Този ваучер е изтекъл или невалиден. Изчисти го или приложи валиден код.');
+    result.classList.add('is-error');
+    result.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+  if (pricing.due < pricing.base && !pricing.voucher) {
+    setBilingualText(result, 'Enter the active voucher and press Apply before continuing.', 'Въведи активния ваучер и натисни „Приложи“, преди да продължиш.');
+    result.classList.add('is-error');
+    return;
+  }
+  document.querySelector('#paypal-total').textContent = euro(pricing.due);
+  document.querySelector('#paypal-original-total').textContent = euro(pricing.base);
+  document.querySelector('#paypal-discount-line').hidden = !pricing.voucher;
+  paymentPanel.hidden = false;
+  quoteNote.hidden = true;
+  paymentCheckbox.checked = false;
+  paymentSubmitButton.disabled = true;
+  preparedPayment = {
+    service, customType, voucher: pricing.voucher, due: pricing.due,
+    message, name: String(inquiryForm.elements.name.value || '').trim(),
+    contactMethod, contact
+  };
+  result.textContent = '';
+  result.classList.remove('is-error');
+  paymentPanel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+});
+document.querySelector('#copy-paypal-email').addEventListener('click', async (event) => {
+  const result = document.querySelector('#form-result');
+  try {
+    await navigator.clipboard.writeText(paymentEmail);
+    setBilingualText(result, 'PayPal email copied.', 'Имейлът за PayPal е копиран.');
+  } catch (error) {
+    setBilingualText(result, 'Copy this PayPal email: ' + paymentEmail, 'Копирай този PayPal имейл: ' + paymentEmail);
+  }
+  result.classList.remove('is-error');
+});
+paymentCheckbox.addEventListener('change', () => {
+  paymentSubmitButton.disabled = !paymentCheckbox.checked || !preparedPayment;
+});
+
 inquiryForm.addEventListener('submit', async (event) => {
   event.preventDefault();
   const form = event.currentTarget;
@@ -516,14 +617,22 @@ inquiryForm.addEventListener('submit', async (event) => {
   const name = String(data.get('name') || '').trim();
   const voucherCode = String(data.get('voucher') || '').trim().toUpperCase();
   const referenceImageCount = isCustomRequest ? (customImageInput.files?.length || 0) : 0;
-  const servicePrices = {'Gaming logo':'from €2.50','YouTube thumbnail':'from €2.50','Twitch / Discord graphics':'from €4.00','Video editing':'from €5.00','Something else':'quote after review'};
-  const serviceLabel = isCustomRequest ? service + ' — ' + customType : service + (servicePrices[service] ? ' (' + servicePrices[service] + ')' : '');
+  const pricing = currentPrice();
+  if (!preparedPayment || !paymentCheckbox.checked || !pricing || preparedPayment.service !== service || preparedPayment.voucher !== pricing.voucher || preparedPayment.due !== pricing.due || preparedPayment.message !== message || preparedPayment.customType !== customType || preparedPayment.contact !== contact || preparedPayment.contactMethod !== contactMethod) {
+    hidePaymentStep();
+    setBilingualText(result, 'Your order details changed. Review the PayPal amount again and confirm payment.', 'Данните се промениха. Провери сумата в PayPal отново и потвърди плащането.');
+    result.classList.add('is-error');
+    return;
+  }
+  const serviceLabel = isCustomRequest ? service + ' — ' + customType : service;
   const payload = new FormData();
   payload.append('_subject', 'VYREXEL GAMING project request — ' + service);
   payload.append('_replyto', contactMethod === 'email' ? contact : '');
   payload.append('name', name || 'Not provided');
   payload.append('service', serviceLabel);
-  payload.append('voucher', voucherCode || 'None');
+  payload.append('voucher', preparedPayment.voucher || 'None');
+  payload.append('amount_to_send', euro(preparedPayment.due));
+  payload.append('payment_confirmation', 'Buyer checked that payment was sent; not independently verified. Seller must verify in PayPal before work.');
   payload.append('contact_method', contactMethod || 'Not provided');
   payload.append('contact_detail', contact || 'Not provided');
   payload.append('project_details', message);
@@ -546,6 +655,7 @@ inquiryForm.addEventListener('submit', async (event) => {
       detail: { success: true, voucherCode }
     }));
     form.reset();
+    hidePaymentStep();
     updateContactField(true);
     updateCustomChoice();
     setBilingualText(result, 'Done, have a nice day!', 'Готово, приятен ден!');
@@ -559,13 +669,17 @@ inquiryForm.addEventListener('submit', async (event) => {
     result.classList.add('is-error');
     result.scrollIntoView({ behavior: 'smooth', block: 'center' });
   } finally {
-    submitButton.disabled = false;
+    submitButton.disabled = !paymentCheckbox.checked || !preparedPayment;
   }
 });
 
-document.querySelector('#inquiry-form').addEventListener('input', () => {
+document.querySelector('#inquiry-form').addEventListener('input', (event) => {
   document.querySelector('#form-result').textContent = '';
   document.querySelector('#form-result').classList.remove('is-error');
+  if (event.target !== paymentCheckbox) hidePaymentStep();
+});
+document.querySelector('#inquiry-form').addEventListener('change', (event) => {
+  if (event.target !== paymentCheckbox) hidePaymentStep();
 });
 
 const bonusUnlock = document.querySelector('#bonus-unlock');

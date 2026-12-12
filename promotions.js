@@ -1,5 +1,6 @@
 (() => {
   const claimStorageKey = 'vyrexel-bonus-claim-v2';
+  const oneTimeStorageKey = 'vyrexel-bonus-award-claimed-v1';
   const voucherDurationMs = 24 * 60 * 60 * 1000;
   const servicePrices = {
     'Gaming logo': 2.50,
@@ -57,6 +58,7 @@
             }
           }
           memoryClaim = parsed;
+          try { localStorage.setItem(oneTimeStorageKey, '1'); } catch (error) { /* Existing claim still prevents another award. */ }
           return parsed;
         }
       }
@@ -70,6 +72,7 @@
     memoryClaim = claim;
     try {
       localStorage.setItem(claimStorageKey, JSON.stringify(claim));
+      try { localStorage.setItem(oneTimeStorageKey, '1'); } catch (error) { /* The saved claim still blocks another award. */ }
       return true;
     } catch (error) {
       return false;
@@ -322,9 +325,17 @@
       showVoucher(existingClaim);
       startVoucherCountdown(existingClaim);
       setBilingual(bonusMessage, 'You already claimed your one-time voucher. Use it before the countdown ends.', 'Вече си получил еднократния ваучер. Използвай го преди броячът да изтече.');
-      setVoucherStatus('Your voucher is active. Enter the code for a 60% price preview before it expires; checkout is not connected.', 'Ваучерът е активен. Въведи кода за преглед на цената с 60% отстъпка преди да изтече; плащането не е свързано.');
+      setVoucherStatus('Your voucher is active. Enter the code for a 60% price preview before it expires; PayPal payment is manual; see the payment step below.', 'Ваучерът е активен. Въведи кода за преглед на цената с 60% отстъпка преди да изтече; плащането през PayPal е ръчно; виж стъпката по-долу.');
       return;
     }
+
+    try {
+      if (localStorage.getItem(oneTimeStorageKey) === '1') {
+        setBilingual(bonusMessage, 'This browser has already claimed its one-time 60% voucher. It cannot earn another.', 'Този браузър вече е получил еднократния ваучер с 60% отстъпка. Не може да спечели втори.');
+        setVoucherStatus('The one-time voucher has already been claimed in this browser.', 'Еднократният ваучер вече е получен в този браузър.', true);
+        return;
+      }
+    } catch (error) { /* Keep the current reward flow if storage is unavailable. */ }
 
     if (average >= 800) {
       setBilingual(bonusMessage, 'Not under 800 ms yet. Keep trying — practice runs are unlimited.', 'Още не е под 800 ms. Опитвай пак — тренировъчните рундове са неограничени.');
@@ -338,7 +349,7 @@
     const storageNote = saved ? 'The code is saved in this browser.' : 'Keep the code visible; this browser could not save it for later.';
     const storageNoteBg = saved ? 'Кодът е запазен в този браузър.' : 'Запази кода; браузърът не успя да го съхрани за по-късно.';
     setBilingual(bonusMessage, `Nice run — average ${average} ms! Congratulations, you won a 60% voucher. Your 24-hour timer has started. ${storageNote}`, `Страхотно! Средно ${average} ms — честито, спечели ваучер с 60% отстъпка. 24-часовият брояч започна. ${storageNoteBg}`);
-    setVoucherStatus('Voucher earned. Enter the code for a 60% price preview before the 24-hour timer ends; checkout is not connected.', 'Ваучерът е спечелен. Въведи кода за преглед на цената с 60% отстъпка преди да изтекат 24 часа; плащането не е свързано.');
+    setVoucherStatus('Voucher earned. Enter the code for a 60% price preview before the 24-hour timer ends; PayPal payment is manual; see the payment step below.', 'Ваучерът е спечелен. Въведи кода за преглед на цената с 60% отстъпка преди да изтекат 24 часа; плащането през PayPal е ръчно; виж стъпката по-долу.');
     startVoucherCountdown(claim);
     showCelebration(claim);
   }
@@ -361,9 +372,9 @@
     const basePrice = servicePrices[selectedService];
     if (basePrice) {
       const discounted = Math.round(basePrice * 100 * 0.4) / 100;
-      setVoucherStatus(`Code accepted: ${formatPrice(discounted)} with the 60% code for ${selectedService}. Preview only; checkout is unavailable.`, `Кодът е приет: ${formatPrice(discounted)} с 60% ваучер за ${selectedService}. Само преглед; плащането не е свързано.`);
+      setVoucherStatus(`Code accepted: ${formatPrice(discounted)} with the 60% code for ${selectedService}. See the PayPal amount below to pay manually.`, `Кодът е приет: ${formatPrice(discounted)} с 60% ваучер за ${selectedService}. Само преглед; плащането през PayPal е ръчно; виж стъпката по-долу.`);
     } else {
-      setVoucherStatus('Code accepted. Choose a service to see its 60% discount preview. Checkout is unavailable.', 'Кодът е приет. Избери услуга, за да видиш цената с 60% отстъпка. Плащането не е свързано.');
+      setVoucherStatus('Code accepted. Choose a service to see its 60% discount preview. PayPal payment is manual; see the payment step below.', 'Кодът е приет. Избери услуга, за да видиш цената с 60% отстъпка. Плащането през PayPal е ръчно; виж стъпката по-долу.');
     }
   }
 
@@ -403,7 +414,7 @@
       showVoucher(existingClaim);
       startVoucherCountdown(existingClaim);
       setBilingual(bonusMessage, 'Your one-time voucher is active. The countdown shows how long you have left.', 'Еднократният ти ваучер е активен. Броячът показва колко време ти остава.');
-      setVoucherStatus('Enter your saved code for a 60% price preview before it expires. Checkout is not connected.', 'Въведи запазения код за преглед на цената с 60% отстъпка преди да изтече. Плащането не е свързано.');
+      setVoucherStatus('Enter your saved code for a 60% price preview before it expires. PayPal payment is manual; see the payment step below.', 'Въведи запазения код за преглед на цената с 60% отстъпка преди да изтече. Плащането през PayPal е ръчно; виж стъпката по-долу.');
       showCelebration(existingClaim);
     } else {
       showExpiredVoucher(existingClaim);
@@ -428,6 +439,7 @@
 })();
 (() => {
   const claimStorageKey = 'vyrexel-bonus-claim-v2';
+  const oneTimeStorageKey = 'vyrexel-bonus-award-claimed-v1';
   const voucherDurationMs = 24 * 60 * 60 * 1000;
   const servicePrices = {
     'Gaming logo': 2.50,
@@ -485,6 +497,7 @@
             }
           }
           memoryClaim = parsed;
+          try { localStorage.setItem(oneTimeStorageKey, '1'); } catch (error) { /* Existing claim still prevents another award. */ }
           return parsed;
         }
       }
@@ -498,6 +511,7 @@
     memoryClaim = claim;
     try {
       localStorage.setItem(claimStorageKey, JSON.stringify(claim));
+      try { localStorage.setItem(oneTimeStorageKey, '1'); } catch (error) { /* The saved claim still blocks another award. */ }
       return true;
     } catch (error) {
       return false;
@@ -750,9 +764,17 @@
       showVoucher(existingClaim);
       startVoucherCountdown(existingClaim);
       setBilingual(bonusMessage, 'You already claimed your one-time voucher. Use it before the countdown ends.', 'Вече си получил еднократния ваучер. Използвай го преди броячът да изтече.');
-      setVoucherStatus('Your voucher is active. Enter the code for a 60% price preview before it expires; checkout is not connected.', 'Ваучерът е активен. Въведи кода за преглед на цената с 60% отстъпка преди да изтече; плащането не е свързано.');
+      setVoucherStatus('Your voucher is active. Enter the code for a 60% price preview before it expires; PayPal payment is manual; see the payment step below.', 'Ваучерът е активен. Въведи кода за преглед на цената с 60% отстъпка преди да изтече; плащането през PayPal е ръчно; виж стъпката по-долу.');
       return;
     }
+
+    try {
+      if (localStorage.getItem(oneTimeStorageKey) === '1') {
+        setBilingual(bonusMessage, 'This browser has already claimed its one-time 60% voucher. It cannot earn another.', 'Този браузър вече е получил еднократния ваучер с 60% отстъпка. Не може да спечели втори.');
+        setVoucherStatus('The one-time voucher has already been claimed in this browser.', 'Еднократният ваучер вече е получен в този браузър.', true);
+        return;
+      }
+    } catch (error) { /* Keep the current reward flow if storage is unavailable. */ }
 
     if (average >= 800) {
       setBilingual(bonusMessage, 'Not under 800 ms yet. Keep trying — practice runs are unlimited.', 'Още не е под 800 ms. Опитвай пак — тренировъчните рундове са неограничени.');
@@ -766,7 +788,7 @@
     const storageNote = saved ? 'The code is saved in this browser.' : 'Keep the code visible; this browser could not save it for later.';
     const storageNoteBg = saved ? 'Кодът е запазен в този браузър.' : 'Запази кода; браузърът не успя да го съхрани за по-късно.';
     setBilingual(bonusMessage, `Nice run — average ${average} ms! Congratulations, you won a 60% voucher. Your 24-hour timer has started. ${storageNote}`, `Страхотно! Средно ${average} ms — честито, спечели ваучер с 60% отстъпка. 24-часовият брояч започна. ${storageNoteBg}`);
-    setVoucherStatus('Voucher earned. Enter the code for a 60% price preview before the 24-hour timer ends; checkout is not connected.', 'Ваучерът е спечелен. Въведи кода за преглед на цената с 60% отстъпка преди да изтекат 24 часа; плащането не е свързано.');
+    setVoucherStatus('Voucher earned. Enter the code for a 60% price preview before the 24-hour timer ends; PayPal payment is manual; see the payment step below.', 'Ваучерът е спечелен. Въведи кода за преглед на цената с 60% отстъпка преди да изтекат 24 часа; плащането през PayPal е ръчно; виж стъпката по-долу.');
     startVoucherCountdown(claim);
     showCelebration(claim);
   }
@@ -789,9 +811,9 @@
     const basePrice = servicePrices[selectedService];
     if (basePrice) {
       const discounted = Math.round(basePrice * 100 * 0.4) / 100;
-      setVoucherStatus(`Code accepted: ${formatPrice(basePrice)} → ${formatPrice(discounted)} for ${selectedService}. Preview only; checkout is unavailable.`, `Кодът е приет: ${formatPrice(basePrice)} → ${formatPrice(discounted)} за ${selectedService}. Само преглед; плащането не е свързано.`);
+      setVoucherStatus(`Code accepted: ${formatPrice(basePrice)} → ${formatPrice(discounted)} for ${selectedService}. See the PayPal amount below to pay manually.`, `Кодът е приет: ${formatPrice(basePrice)} → ${formatPrice(discounted)} за ${selectedService}. Само преглед; плащането през PayPal е ръчно; виж стъпката по-долу.`);
     } else {
-      setVoucherStatus('Code accepted. Choose a service to see its 60% discount preview. Checkout is unavailable.', 'Кодът е приет. Избери услуга, за да видиш цената с 60% отстъпка. Плащането не е свързано.');
+      setVoucherStatus('Code accepted. Choose a service to see its 60% discount preview. PayPal payment is manual; see the payment step below.', 'Кодът е приет. Избери услуга, за да видиш цената с 60% отстъпка. Плащането през PayPal е ръчно; виж стъпката по-долу.');
     }
   }
 
@@ -827,7 +849,7 @@
       showVoucher(existingClaim);
       startVoucherCountdown(existingClaim);
       setBilingual(bonusMessage, 'Your one-time voucher is active. The countdown shows how long you have left.', 'Еднократният ти ваучер е активен. Броячът показва колко време ти остава.');
-      setVoucherStatus('Enter your saved code for a 60% price preview before it expires. Checkout is not connected.', 'Въведи запазения код за преглед на цената с 60% отстъпка преди да изтече. Плащането не е свързано.');
+      setVoucherStatus('Enter your saved code for a 60% price preview before it expires. PayPal payment is manual; see the payment step below.', 'Въведи запазения код за преглед на цената с 60% отстъпка преди да изтече. Плащането през PayPal е ръчно; виж стъпката по-долу.');
       showCelebration(existingClaim);
     } else {
       showExpiredVoucher(existingClaim);
